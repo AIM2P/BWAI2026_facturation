@@ -1,0 +1,58 @@
+{
+  "_note": "Jeu de démonstration 100 % fictif (Bénin) chargé au premier démarrage (base vide). Noms, IFU, téléphones et courriels inventés (domaine exemple.bj). Structure reprise de la maquette Bolt.",
+  "partners": [
+    { "id": "p-001", "type": "client", "nom": "Ministère des Finances Publics", "nif": "IFU 3201900012345", "email": "commande.publique@finances.exemple.bj", "telephone": "+229 01 21 30 45 00", "adresse": "Quartier Ganhi", "ville": "Cotonou", "categorie": "Institution publique", "actif": true },
+    { "id": "p-002", "type": "client", "nom": "KORA INDUSTRIE SARL", "nif": "IFU 3201700456789", "email": "achats@kora-industrie.exemple.bj", "telephone": "+229 01 21 33 90 12", "adresse": "Zone industrielle d'Akpakpa", "ville": "Cotonou", "categorie": "Grande entreprise", "actif": true },
+    { "id": "p-003", "type": "client", "nom": "Cabinet Dossou & Associés", "nif": "IFU 3201500987654", "email": "contact@dossou-associes.exemple.bj", "telephone": "+229 01 20 21 18 30", "adresse": "Avenue Jean-Paul II", "ville": "Porto-Novo", "categorie": "Cabinet d’expertise", "actif": true },
+    { "id": "p-004", "type": "client", "nom": "Pharmacie du Centre", "nif": "IFU 1202000334455", "email": "gestion@pharmacieducentre.exemple.bj", "telephone": "+229 01 23 61 22 87", "adresse": "Quartier Zongo", "ville": "Parakou", "categorie": "PME", "actif": true },
+    { "id": "p-005", "type": "fournisseur", "nom": "GLOBAL OFFICE Équipements", "nif": "IFU 3201800223344", "email": "facturation@globaloffice.exemple.bj", "telephone": "+229 01 21 31 63 41", "adresse": "Haie Vive", "ville": "Cotonou", "categorie": "Fournisseur mobilier", "actif": true },
+    { "id": "p-006", "type": "fournisseur", "nom": "TECHNO-SERVE Informatique", "nif": "IFU 3202600123456", "email": "compta@technoserve.exemple.bj", "telephone": "+229 01 21 32 09 77", "adresse": "Carrefour Saint-Michel", "ville": "Cotonou", "categorie": "Fournisseur informatique", "actif": true },
+    { "id": "p-007", "type": "fournisseur", "nom": "ÉNERGIE PRO Services", "nif": "IFU 3201600778899", "email": "admin@energiepro.exemple.bj", "telephone": "+229 01 21 30 44 90", "adresse": "Fidjrossè", "ville": "Cotonou", "categorie": "Services énergie", "actif": true },
+    { "id": "p-008", "type": "fournisseur", "nom": "PAPETERIE UNION", "nif": "IFU 1201900665544", "email": "ventes@papeterieunion.exemple.bj", "telephone": "+229 01 21 33 37 55", "adresse": "Marché Dantokpa", "ville": "Cotonou", "categorie": "Fournitures", "actif": true },
+    { "id": "p-009", "type": "fournisseur", "nom": "SOTRANS LOGistique", "nif": "IFU 3201400112233", "email": "op@sotrans-log.exemple.bj", "telephone": "+229 01 21 31 82 16", "adresse": "Zone portuaire", "ville": "Cotonou", "categorie": "Transport", "actif": true },
+    { "id": "p-010", "type": "fournisseur", "nom": "BTP CONSEIL Ingénierie", "nif": "IFU 3201300445566", "email": "devis@btpconseil.exemple.bj", "telephone": "+229 01 21 35 15 40", "adresse": "Godomey", "ville": "Abomey-Calavi", "categorie": "BTP / Études", "actif": false }
+  ],
+  "users": [
+    { "login": "awa", "nom": "Awa Traoré", "role": "approbation", "motDePasse": "awa-bwai2026" },
+    { "login": "koffi", "nom": "Koffi Mensah", "role": "saisie", "motDePasse": "koffi-bwai2026" },
+    { "login": "afi", "nom": "Afi Houngbo", "role": "lecture", "motDePasse": "afi-bwai2026" }
+  ],
+  "products": [
+    { "id": "pr-001", "reference": "SRV-CONSEIL", "designation": "Prestation de conseil (jour)", "categorie": "Services", "prixUnitaire": 150000, "tva": 18, "unite": "jour", "actif": true },
+    { "id": "pr-002", "reference": "LIC-ERP-12", "designation": "Licence ERP — 12 mois", "categorie": "Logiciel", "prixUnitaire": 890000, "tva": 18, "unite": "licence", "actif": true },
+    { "id": "pr-003", "reference": "MAT-PC-PRO", "designation": "Ordinateur portable professionnel 15\"", "categorie": "Matériel", "prixUnitaire": 645000, "tva": 18, "unite": "unité", "actif": true },
+    { "id": "pr-004", "reference": "MAT-IMPR-LASER", "designation": "Imprimante laser multifonction", "categorie": "Matériel", "prixUnitaire": 385000, "tva": 18, "unite": "unité", "actif": true },
+    { "id": "pr-005", "reference": "FRN-PAPIER-A4", "designation": "Ramette papier A4 80g (carton de 10)", "categorie": "Fournitures", "prixUnitaire": 24500, "tva": 18, "unite": "carton", "actif": true },
+    { "id": "pr-006", "reference": "FRN-TONER-BLK", "designation": "Toner noir haute capacité", "categorie": "Fournitures", "prixUnitaire": 62000, "tva": 18, "unite": "unité", "actif": true },
+    { "id": "pr-007", "reference": "SRV-MAINT-ANN", "designation": "Contrat de maintenance annuel", "categorie": "Services", "prixUnitaire": 1200000, "tva": 18, "unite": "contrat", "actif": true },
+    { "id": "pr-008", "reference": "SRV-FORM-JOUR", "designation": "Session de formation (jour)", "categorie": "Formation", "prixUnitaire": 200000, "tva": 18, "unite": "jour", "actif": true },
+    { "id": "pr-009", "reference": "SRV-ENERGIE-ELEC", "designation": "Abonnement électricité — mensuel", "categorie": "Énergie", "prixUnitaire": 340000, "tva": 9, "unite": "mois", "actif": true },
+    { "id": "pr-010", "reference": "SRV-TRANS-KM", "designation": "Transport de marchandises (forfait)", "categorie": "Logistique", "prixUnitaire": 75000, "tva": 18, "unite": "forfait", "actif": true },
+    { "id": "pr-011", "reference": "MAT-MOB-BUREAU", "designation": "Bureau direction + fauteuil ergonomique", "categorie": "Mobilier", "prixUnitaire": 425000, "tva": 18, "unite": "ensemble", "actif": true },
+    { "id": "pr-012", "reference": "SRV-AUDIT-ANN", "designation": "Audit comptable annuel", "categorie": "Services", "prixUnitaire": 2500000, "tva": 18, "unite": "mission", "actif": false }
+  ],
+  "invoices": [
+    { "id": "inv-001", "objet": "Équipement informatique direction générale", "dateFacture": "2026-09-15", "dateEcheance": "2026-10-15", "clientNom": "Ministère des Finances Publics", "fournisseurNom": "TECHNO-SERVE Informatique", "statut": "emise",
+      "items": [["MAT-PC-PRO", "Ordinateur portable professionnel 15\"", 12, 645000, 18], ["MAT-IMPR-LASER", "Imprimante laser multifonction", 3, 385000, 18]] },
+    { "id": "inv-002", "objet": "Fournitures de bureau — 4e trimestre", "dateFacture": "2026-10-04", "dateEcheance": "2026-11-03", "clientNom": "KORA INDUSTRIE SARL", "fournisseurNom": "PAPETERIE UNION", "statut": "emise",
+      "items": [["FRN-PAPIER-A4", "Ramette papier A4 80g (carton de 10)", 24, 24500, 18], ["FRN-TONER-BLK", "Toner noir haute capacité", 6, 62000, 18]] },
+    { "id": "inv-003", "objet": "Abonnement électricité — octobre", "dateFacture": "2026-11-02", "dateEcheance": "2026-11-17", "clientNom": "Ministère des Finances Publics", "fournisseurNom": "ÉNERGIE PRO Services", "statut": "emise",
+      "items": [["SRV-ENERGIE-ELEC", "Abonnement électricité — mensuel", 3, 340000, 9]] },
+    { "id": "inv-004", "objet": "Équipement informatique — 1re livraison", "dateFacture": "2026-10-02", "dateEcheance": "2026-11-01", "clientNom": "Ministère des Finances Publics", "fournisseurNom": "TECHNO-SERVE Informatique", "statut": "emise", "datePaiement": "2026-10-28",
+      "items": [["MAT-PC-PRO", "Ordinateur portable professionnel 15\"", 4, 645000, 18]] },
+    { "id": "inv-005", "objet": "Maintenance parc informatique 2027", "dateFacture": "2026-11-08", "dateEcheance": "2026-12-08", "conditionsPaiement": "30 jours", "clientNom": "Cabinet Dossou & Associés", "fournisseurNom": "TECHNO-SERVE Informatique", "statut": "en_attente_validation",
+      "items": [["SRV-MAINT-ANN", "Contrat de maintenance annuel", 1, 1200000, 18], ["SRV-FORM-JOUR", "Session de formation (jour)", 4, 200000, 18]] },
+    { "id": "inv-006", "objet": "Mobilier de bureau — nouveau siège", "dateFacture": "2026-11-10", "dateEcheance": "2026-12-10", "clientNom": "Pharmacie du Centre", "fournisseurNom": "GLOBAL OFFICE Équipements", "statut": "en_attente_validation",
+      "items": [["MAT-MOB-BUREAU", "Bureau direction + fauteuil ergonomique", 7, 480000, 18], ["SRV-CONSEIL", "Prestation de conseil (jour)", 2, 150000, 18]] },
+    { "id": "inv-007", "objet": "Transport matériel expédition port", "dateFacture": "2026-11-14", "dateEcheance": "2026-11-29", "clientNom": "KORA INDUSTRIE SARL", "fournisseurNom": "SOTRANS LOGistique", "statut": "en_traitement",
+      "items": [["SRV-TRANS-KM", "Transport de marchandises (forfait)", 8, 75000, 18]] },
+    { "id": "inv-008", "objet": "Licences ERP — renouvellement", "dateFacture": "2026-11-17", "dateEcheance": "2026-12-17", "clientNom": "Cabinet Dossou & Associés", "fournisseurNom": "TECHNO-SERVE Informatique", "statut": "approuvee",
+      "items": [["LIC-ERP-12", "Licence ERP — 12 mois", 5, 890000, 18, 10]] },
+    { "id": "inv-009", "objet": "Prestation audit comptable", "dateFacture": "2026-10-21", "dateEcheance": "2026-11-20", "clientNom": "Pharmacie du Centre", "fournisseurNom": "BTP CONSEIL Ingénierie", "statut": "rejetee",
+      "items": [["SRV-AUDIT-ANN", "Audit comptable annuel", 1, 2500000, 18]] },
+    { "id": "inv-010", "objet": "Fournitures ponctuelles atelier", "dateFacture": "2026-11-19", "dateEcheance": "2026-12-19", "clientNom": "Ministère des Finances Publics", "fournisseurNom": "PAPETERIE UNION", "statut": "brouillon",
+      "items": [["FRN-PAPIER-A4", "Ramette papier A4 80g (carton de 10)", 10, 24500, 18], ["FRN-TONER-BLK", "Toner noir haute capacité", 2, 62000, 18]] },
+    { "id": "inv-011", "objet": "Formation utilisateurs — module facturation", "dateFacture": "2026-11-20", "dateEcheance": "", "clientNom": "KORA INDUSTRIE SARL", "fournisseurNom": "TECHNO-SERVE Informatique", "statut": "en_attente_validation",
+      "items": [["SRV-FORM-JOUR", "Session de formation (jour)", 6, 200000, 18]] }
+  ]
+}

@@ -1,0 +1,391 @@
+<!doctype html><html lang='fr'><head><meta charset='utf-8'><title>Rapport NOVA FACTURE</title><style>
+@page { size: A4; margin: 13mm 15mm 13mm 15mm; }
+body { font-family: 'Segoe UI', Arial, sans-serif; font-size: 9.2pt; line-height: 1.33; color: #1b2a41; }
+h1 { font-size: 18pt; color: #12304f; margin: 0 0 4px; }
+h2 { font-size: 12.5pt; color: #1f7f84; border-bottom: 1.5px solid #cfe3e4; padding-bottom: 2px; margin: 14px 0 6px; }
+p { margin: 5px 0; }
+ul, ol { margin: 4px 0 6px 18px; padding: 0; } li { margin: 2px 0; }
+blockquote { margin: 8px 0; padding: 6px 10px; background: #f0f7f7; border-left: 3px solid #1f7f84; font-size: 9.5pt; }
+blockquote p { margin: 2px 0; }
+table { border-collapse: collapse; width: 100%; margin: 6px 0 8px; font-size: 8.8pt; page-break-inside: avoid; }
+th, td { border: 1px solid #d6dee9; padding: 3px 6px; vertical-align: top; text-align: left; }
+th { background: #eef2f8; }
+code { font-family: Consolas, monospace; font-size: 8.8pt; background: #f1f4f8; padding: 0 2px; border-radius: 2px; }
+table.fig { width: 84%; margin: 6px auto 0; }
+table.fig, table.fig td { border: none; padding: 0 4px; vertical-align: top; }
+table.fig img { width: 100%; border: 1px solid #d6dee9; }
+img.w80 { display: block; width: 64%; margin: 8px auto 0; border: 1px solid #d6dee9; }
+img.w50 { display: block; width: 50%; margin: 6px auto 0; border: 1px solid #d6dee9; }
+table.fig2 { width: 100%; margin: 6px auto 0; } table.fig2, table.fig2 td { border: none; padding: 0 4px; vertical-align: top; }
+table.fig2 img { width: 100%; border: 1px solid #d6dee9; }
+.figure { break-inside: avoid; page-break-inside: avoid; }
+p.caption { font-size: 8.5pt; color: #4a5d78; font-style: italic; margin: 3px 4% 10px; }
+hr { border: none; page-break-after: always; }
+</style></head><body><h1>NOVA FACTURE — Préparation assistée des factures, décision humaine</h1>
+<p><strong>BWAI 2026 · Cas pratique 2 : automatisation de la facturation</strong><br>
+Équipe : <em>[nom de l'équipe et membres à compléter]</em> · 26 novembre 2026 · Code, tests et données : dépôt du projet (<code>README.md</code>)</p>
+<blockquote>
+<p>L'extraction propose. Le code vérifie et calcule. L'humain corrige et décide. Le système journalise.
+Aucun montant ne dépend d'une sortie libre de modèle ; aucune facture, aucun paiement, aucun message n'est réellement envoyé.</p>
+</blockquote>
+<h2>1. Problème et utilisateurs</h2>
+<p>Dans une PME, un devis accepté ou une facture fournisseur reçue en PDF est ressaisi à la main dans l'outil de facturation. Cette ressaisie coûte du temps et produit des erreurs coûteuses : prix différent du tarif convenu, taux de TVA erroné, total imprimé qui ne correspond pas aux lignes, même pièce enregistrée deux fois, facture émise sans contrôle, impayés relancés trop tard ou pas du tout.</p>
+<p><strong>Utilisateurs visés.</strong> La personne qui saisit et vérifie (rôle <em>saisie</em> : comptable, assistant·e de gestion), la personne qui approuve et émet (rôle <em>approbation</em>) et une personne qui consulte (rôle <em>lecture</em>, audit). Trois comptes de test fictifs sont fournis.</p>
+<p><strong>Périmètre retenu pour 48 h.</strong> Devis et factures <strong>PDF contenant du texte</strong>, données <strong>100 % fictives</strong> (PME béninoises), émission, avoirs et relances <strong>simulés</strong>. Un modèle de langue local complète l'extraction quand les règles échouent ; les PDF scannés (OCR) sont branchés en option mais non évalués (§ 4).</p>
+<h2>2. Solution et parcours</h2>
+<p>Le parcours suit le document de son import à son archivage ; chaque étape où l'humain décide est marquée ✋.</p>
+<ol>
+<li><strong>Import</strong> du PDF. Empreinte SHA-256 : le même fichier importé deux fois réutilise le dossier existant.</li>
+<li><strong>Extraction</strong> du texte (PyMuPDF), puis des champs (numéro, dates, conditions de paiement, client, fournisseur, lignes avec quantité, prix, remise et TVA, totaux imprimés) par des <strong>règles</strong>. Si la mise en forme n'est pas reconnue, un <strong>modèle local</strong> complète uniquement ce qui manque ; une date, un nombre ou une condition de paiement qu'il propose n'est repris que s'il est écrit dans le document. Chaque valeur garde <strong>l'extrait et la page</strong> dont elle provient ; une valeur absente reste vide et signalée, jamais devinée. Une échéance non écrite peut être <strong>calculée</strong> à partir des conditions (« 30 jours fin de mois ») et reste à confirmer.</li>
+<li><strong>Contrôles</strong> : chaque champ reçoit un niveau <em>validé / à vérifier / incohérent</em> par comparaison au référentiel clients, fournisseurs et produits, et au recalcul des totaux.</li>
+<li>✋ <strong>Correction</strong> des champs signalés, à côté du document source (figure 1), puis création de la facture avec un <strong>numéro provisoire</strong> (<code>PROV-…</code>).</li>
+<li>✋ <strong>Bon de livraison</strong> (facultatif) : les quantités livrées sont comparées aux quantités facturées ; un écart bloque l'approbation jusqu'à résolution.</li>
+<li>✋ <strong>Approbation</strong> (rôle approbation). Le serveur recontrôle la facture et <strong>refuse</strong> tant qu'une anomalie critique n'est pas corrigée, qu'une anomalie majeure n'a pas été examinée, ou si la facture a été modifiée entre-temps par quelqu'un d'autre.</li>
+<li><strong>Émission simulée</strong> sur le canal choisi (courriel, SMS ou WhatsApp) : <strong>numéro définitif</strong> <code>FAC-AAAA-NNNNN</code> attribué dans une transaction, référence mobile money <strong>fictive</strong> ; la facture devient immuable (figure 2).</li>
+<li>✋ <strong>Avoir</strong> si une facture émise doit être corrigée (document distinct <code>AV-…</code>, motif obligatoire), puis, si nécessaire, <strong>facture rectificative</strong> liée ; <strong>règlements</strong> simulés.</li>
+<li>✋ <strong>Relances</strong> des factures échues (J+1, J+15, J+30) : brouillon modifiable, approbation obligatoire, envoi simulé.</li>
+<li><strong>Journal d'audit</strong> de chaque action, refus compris, avec son auteur et son résultat (figure 3).</li>
+</ol>
+<div class="figure"><table class="fig"><tr>
+<td style="width:56%"><img src="captures/fig1a_document_source.png" alt="Document source"></td>
+<td style="width:44%"><img src="captures/fig1b_extraction.png" alt="Colonne de vérification de l'extraction"></td>
+</tr></table>
+<p class="caption">Figure 1 — À gauche, le document source <code>2_facture_globaloffice_anomalies.pdf</code> (rendu de la page). À droite, la colonne de vérification (en-tête, puis ligne « papier ») : chaque champ affiche sa source ; l'échéance absente est à vérifier ; la remise de 5 % est lue et appliquée avant TVA ; la TVA de 9 % est incohérente avec le catalogue (18 %). La ligne « bureau » (non montrée) porte un prix incohérent (510 000 FCFA, catalogue 425 000, écart 20 %).</p></div>
+
+<div class="figure"><table class="fig2"><tr><td style="width:53%"><img src="captures/fig2_facture_avoir.png" alt="Facture émise avec avoir et bon de livraison"></td><td style="width:47%"><img src="captures/fig3_audit.png" alt="Journal d'audit"></td></tr></table>
+<p class="caption"><b>Figure 2 (à gauche)</b> — En bas, avant correction : le bon de livraison BL-GO-8821 indique 3 bureaux livrés pour 4 facturés, ce qui bloque l'approbation. En haut, après correction par le rôle saisie (TVA 18 %, échéance, 3 bureaux) et examen des deux anomalies majeures par le rôle approbation : facture émise sous le numéro définitif FAC-2026-00005 (ex-PROV-00012), envoi simulé par WhatsApp avec une référence mobile money fictive ; un avoir partiel AV-2026-00001 (−601 800 FCFA, « 1 bureau livré endommagé ») ramène le reste dû à 1 533 174 FCFA. <b>Figure 3 (à droite)</b> — Journal d'audit du parcours de la figure 2 (le plus récent en haut ; colonne date retirée). Lu de bas en haut : tentative d'approbation par le rôle saisie, refusée (« Accès refusé », échec) → correction de la quantité par Koffi Mensah → écart de livraison résolu → connexion d'Awa Traoré (approbation) → approbation refusée (2 anomalies bloquantes, échec) → deux acceptations justifiées → approbation → émission par WhatsApp → anomalie mineure acceptée à l'émission → second appel d'émission ignoré (aucun nouveau numéro, aucun second envoi) → avoir partiel.</p></div>
+
+<h2>3. Architecture et choix techniques</h2>
+<p><strong>Composants</strong> (versions testées) : interface <strong>React 18.3 + Vite 5.4 + Tailwind 3.4</strong> (maquette conçue avec Bolt) ; API <strong>FastAPI 0.165</strong> (Uvicorn 0.54) sous <strong>Python 3.14</strong> ; base <strong>SQLite 3.50</strong> (un seul fichier) ; extraction PDF <strong>PyMuPDF 1.28</strong> ; génération PDF <strong>ReportLab 5.1</strong> ; validation <strong>Pydantic 2.14</strong> ; tests <strong>pytest 9.1</strong>. Le serveur sert l'API et l'interface compilée sur une même adresse locale : la démo se lance en une commande (<code>lancer.ps1</code>) et fonctionne hors ligne.</p>
+<p><strong>Flux.</strong> Interface → <code>/api/*</code> → service métier (<code>src/invoice_service.py</code>) → SQLite. L'interface ne calcule rien qui fasse foi : elle affiche l'état renvoyé par le serveur et lui transmet les décisions.</p>
+<p><strong>Pourquoi ces choix.</strong></p>
+<ul>
+<li><strong>Règles d'abord, IA ciblée ensuite</strong> : sur un format connu, les règles sont exactes, explicables et instantanées (quelques ms). Le modèle local (<code>qwen2.5:3b</code> via Ollama, CPU) n'est appelé que pour ce qu'elles n'ont pas lu, car il demande environ 30 s par document. Il propose, le code vérifie, l'humain confirme.</li>
+<li><strong><code>Decimal</code> et arrondi explicite</strong> : base arrondie à l'unité (le FCFA n'a pas de centimes), remise arrondie puis déduite avant la TVA, TVA calculée ligne par ligne, TTC = HT + TVA. Le total imprimé sur le document sert seulement de point de contrôle.</li>
+<li><strong>Local et gratuit</strong> : aucune donnée ne quitte le poste ; aucun service payant dans le chemin critique.</li>
+</ul>
+<p><strong>Statuts.</strong> <code>brouillon → en_attente_validation → approuvee → emise</code>, ou <code>rejetee</code>. Toute modification d'une facture approuvée annule l'approbation.</p>
+<p><strong>Idempotence, validations concurrentes et intégrité.</strong></p>
+<ul>
+<li>Même fichier importé deux fois : un seul dossier (empreinte SHA-256). Un document ne produit qu'une facture.</li>
+<li>Double clic ou appels simultanés sur « Émettre » : un seul numéro, un seul envoi simulé.</li>
+<li>Chaque écriture incrémente la <strong>version</strong> de la facture ; approuver, rejeter, émettre ou modifier une version périmée est <strong>refusé</strong> et journalisé (testé avec des requêtes concurrentes).</li>
+<li>Avoir : clé d'idempotence ; une seule facture rectificative ouverte par facture d'origine.</li>
+<li>Numéros définitifs attribués par compteur dans une transaction <code>BEGIN IMMEDIATE</code>, sous contrainte <code>UNIQUE</code>.</li>
+</ul>
+<p><strong>Audit.</strong> Le journal est écrit dans la même transaction que l'action. Des <strong>triggers SQL</strong> interdisent toute modification ou suppression du journal, ainsi que toute modification ou suppression d'une facture émise. Un refus d'approbation est lui-même journalisé, avec le résultat « échec ».</p>
+<h2>4. Contrôles, sécurité et limites</h2>
+<table>
+<thead>
+<tr>
+<th>Sévérité</th>
+<th>Exemples de contrôles</th>
+<th>Effet</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Critique</strong></td>
+<td>client, date, quantité, prix ou lignes manquants ; remise invalide ; doublon (même n° source chez le même fournisseur)</td>
+<td>bloque l'approbation ; ne peut être ni acceptée ni ignorée : seule la correction des données la lève</td>
+</tr>
+<tr>
+<td><strong>Majeure</strong></td>
+<td>client ou fournisseur inconnu ; prix hors tolérance (± 10 %) ; TVA différente du catalogue ; remise &gt; 15 % ; total imprimé ≠ recalcul ; échéance absente, antérieure ou contraire aux conditions de paiement ; <strong>quantité facturée ≠ livrée</strong>, article non livré, client du bon de livraison différent</td>
+<td>bloque tant qu'une personne habilitée (rôle approbation) ne l'a pas acceptée (justifiée) ou rejetée (fausse alerte), ou que la donnée n'est pas corrigée</td>
+</tr>
+<tr>
+<td><strong>Mineure</strong></td>
+<td>produit hors catalogue ; article livré non facturé ; code MECeF/DGI non détecté</td>
+<td>information ; acceptée à l'émission, au nom de la personne qui émet</td>
+</tr>
+</tbody>
+</table>
+<p>Les contrôles sont rejoués à chaque création, modification, approbation et émission, et quand le référentiel change. Une anomalie déclarée « corrigée » alors qu'elle est toujours détectée est rouverte.</p>
+<p><strong>Sécurité et maîtrise des actions.</strong> Exécution locale, y compris le modèle (<code>127.0.0.1</code>) : aucune donnée ne quitte le poste, ce qui convient aussi à une connectivité faible. Connexion obligatoire : mots de passe hachés (PBKDF2), session en cookie HttpOnly, blocage après 5 échecs ; trois rôles vérifiés par le serveur (lecture, saisie, approbation) ; l'auteur journalisé est l'utilisateur de la session ; accès refusés et échecs de connexion journalisés ; option « quatre yeux » (l'approbateur doit différer de la personne qui a saisi). Fichier refusé s'il n'est pas un PDF ou dépasse 10 Mo. Aucun secret dans le code.</p>
+<p><strong>Limites connues.</strong></p>
+<ol>
+<li>Les règles ne lisent que le <strong>format documenté</strong> (une information par ligne, articles séparés par <code>|</code>) ; ailleurs, le modèle local complète, avec les erreurs mesurées au § 5 et environ 28 s par document. Sans Ollama, l'application reste sur les règles.</li>
+<li><strong>OCR</strong> (RapidOCR) des PDF scannés : branché avec repli automatique, <strong>ni installé ni évalué</strong>. Le modèle <code>qwen2.5:3b</code> est sous licence de recherche (usage non commercial ; annexe B).</li>
+<li><strong>Français uniquement</strong> ; formats de date <code>AAAA-MM-JJ</code> et <code>JJ/MM/AAAA</code>.</li>
+<li>Taux de TVA standard de 18 % et exigence du code MECeF : <strong>paramètres à confirmer</strong> auprès du Code général des impôts du Bénin ; aucune affirmation fiscale n'est faite.</li>
+<li>Le bon de livraison n'est lu que par règles (sinon saisie des quantités livrées). L'avoir crédite des quantités de lignes, pas un montant libre. Pas de HTTPS ni de gestion des comptes dans l'interface (démonstration locale).</li>
+<li>Référentiel fictif (tiers à Cotonou, Porto-Novo, Parakou ; IFU inventés) : à remplacer par le référentiel réel de la PME pour un essai.</li>
+</ol>
+<h2>5. Protocole et résultats</h2>
+<p>Comme le demande le TDR, les résultats <strong>métier</strong> (règles, contrôles, calculs) et <strong>IA</strong> (modèle local) sont mesurés séparément. La vérité terrain est le contenu imprimé ; tout est rejouable (<code>python -m scripts.evaluate</code>, <code>python -m scripts.evaluate_ia</code>).</p>
+<p><strong>Résultats métier — corpus.</strong> Quatre documents fictifs.</p>
+<ul>
+<li>Trois sont au format ciblé : une facture conforme ; une facture comportant 5 anomalies volontaires et une remise, à laquelle on rattache un bon de livraison (3 bureaux livrés sur 4) ; un devis comportant un client inconnu, un article hors catalogue et une quantité manquante.</li>
+<li>Le quatrième est <strong>hors format</strong> : séparateurs <code>;</code> et montants suffixés « FCFA ».</li>
+</ul>
+<p>Les anomalies attendues ont été annotées à la main.</p>
+<table>
+<thead>
+<tr>
+<th>Mesure (règles seules)</th>
+<th>Résultat</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td><strong>Extraction</strong> — champs exacts, format ciblé</td>
+<td><strong>40 / 40</strong> (remise comprise)</td>
+</tr>
+<tr>
+<td><strong>Extraction</strong> — champs exacts, document hors format</td>
+<td><strong>5 / 9</strong> : en-tête lu ; lignes non lues, laissées vides, rien d'inventé</td>
+</tr>
+<tr>
+<td><strong>Contrôles métier</strong> — anomalies attendues détectées</td>
+<td><strong>10 / 10</strong> (dont l'écart facturé / livré), aucune anomalie en trop</td>
+</tr>
+<tr>
+<td><strong>Décision</strong> — blocage correct (bloquer / laisser approuver)</td>
+<td><strong>4 / 4</strong> : seule la facture conforme est approuvable</td>
+</tr>
+<tr>
+<td><strong>Calculs, cycle de vie, robustesse, accès</strong></td>
+<td><strong>81 tests automatisés réussis</strong> : T01–T12, remises, validations concurrentes (fils simultanés), livraison, rectificative, rôles et sessions, API HTTP de bout en bout, journal non modifiable, garde-fou de l'IA ; <strong>parcours complet rejoué en cliquant l'interface : 17/17 étapes</strong></td>
+</tr>
+<tr>
+<td><strong>Temps machine</strong> — import + extraction + contrôles + création</td>
+<td>médiane <strong>4 à 5 ms</strong> par document, maximum 6 ms (15 répétitions, i7-1355U)</td>
+</tr>
+</tbody>
+</table>
+<p>Le 40/40 prouve la conformité au format ciblé, <strong>pas</strong> la lecture de factures variées : hors format, les règles échouent sur les lignes, mais <strong>en sécurité</strong> (facture bloquée pour « aucune ligne », rien d'inventé).</p>
+<p><strong>Résultats IA — jeu de test séparé</strong> de 9 documents dans d'autres mises en forme (tableau en colonnes, montants à points, message WhatsApp transcrit, en-tête sur deux colonnes, remise et conditions de paiement…), 144 champs (protocole et erreurs : annexe A).</p>
+<table>
+<thead>
+<tr>
+<th>Configuration (2 exécutions)</th>
+<th>Champs corrects sur 144</th>
+<th>Valeurs inventées retenues</th>
+<th>Erreurs non signalées</th>
+<th>Champs à vérifier</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Règles seules</td>
+<td>68 ; 68</td>
+<td>0 ; 0</td>
+<td>0 ; 0</td>
+<td>20</td>
+</tr>
+<tr>
+<td>Modèle seul, proposition brute</td>
+<td>126 ; 114</td>
+<td>6 ; 6</td>
+<td>—</td>
+<td>—</td>
+</tr>
+<tr>
+<td><strong>Hybride</strong> (configuration de l'application)</td>
+<td><strong>132 ; 124</strong></td>
+<td><strong>0 ; 0</strong></td>
+<td><strong>0 ; 0</strong></td>
+<td>82 ; 73</td>
+</tr>
+</tbody>
+</table>
+<p>L'apport de l'IA est réel hors format : de 68 à 124–132 champs corrects. Le garde-fou a écarté les 6 valeurs inventées de chaque exécution (des conditions de paiement absentes du document ou prises sur une autre ligne), sans jamais retirer une valeur juste. Les champs restants sont manquants (laissés vides) ou faux, mais <strong>tous signalés</strong> à l'humain ; à la 2e exécution, 2 lignes parasites (signalées) ont été proposées. Cet apport a un prix : environ 28 s par document sur CPU (médiane), et 73 à 82 champs sur 144 à confirmer à la main. Malgré une température nulle, le modèle a répondu différemment pour 5 documents sur 9 d'une exécution à l'autre ; les règles, elles, sont identiques. <strong>Limite de la séparation des jeux</strong> : deux défauts du garde-fou sur les conditions de paiement ont été trouvés en analysant le jeu de test, puis corrigés ; les chiffres rejouent les mêmes réponses du modèle avec le garde-fou corrigé (annexe A). Les documents et leur vérité terrain ont été écrits par l'équipe : un corpus réel annoté par un tiers reste nécessaire.</p>
+<p><strong>Référence manuelle — non encore mesurée.</strong> Protocole :</p>
+<ol>
+<li>Une personne non impliquée dans le développement saisit les 3 documents du format ciblé dans un tableur vierge, puis les traite dans NOVA FACTURE.</li>
+<li>Le temps est chronométré du fichier ouvert à la facture prête à approuver.</li>
+<li>On compte les erreurs de saisie, les anomalies repérées et les corrections faites.</li>
+<li>L'ordre des deux méthodes est inversé d'un document à l'autre.</li>
+</ol>
+<p>Résultats à reporter ici :</p>
+<table>
+<thead>
+<tr>
+<th>Document</th>
+<th>Temps manuel</th>
+<th>Temps assisté</th>
+<th>Erreurs manuelles</th>
+<th>Anomalies repérées à la main / par l'outil</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>1</td>
+<td><em>à mesurer</em></td>
+<td><em>à mesurer</em></td>
+<td><em>à mesurer</em></td>
+<td><em>à mesurer</em></td>
+</tr>
+<tr>
+<td>2</td>
+<td><em>à mesurer</em></td>
+<td><em>à mesurer</em></td>
+<td><em>à mesurer</em></td>
+<td><em>à mesurer</em></td>
+</tr>
+<tr>
+<td>3</td>
+<td><em>à mesurer</em></td>
+<td><em>à mesurer</em></td>
+<td><em>à mesurer</em></td>
+<td><em>à mesurer</em></td>
+</tr>
+</tbody>
+</table>
+<p>Aucun gain de temps n'est revendiqué tant que cette mesure n'est pas faite. Avec une seule personne et trois documents, elle restera indicative.</p>
+<h2>6. Coûts estimatifs</h2>
+<p><strong>Coût logiciel du prototype : 0 €.</strong> Tous les composants sont gratuits et s'exécutent localement (annexe B). Ce chiffre exclut le matériel (ordinateur portable i7, 16 Go), l'électricité et le temps humain. Une mise en service ajouterait des coûts non chiffrés ici, faute de devis :</p>
+<ul>
+<li>hébergement et sauvegardes ;</li>
+<li>sécurisation (authentification, chiffrement) ;</li>
+<li>maintenance et support ;</li>
+<li>accompagnement comptable ;</li>
+<li>intégration éventuelle à la plateforme officielle de facturation normalisée ;</li>
+<li>éventuelle licence commerciale de PyMuPDF (annexe B).</li>
+</ul>
+<h2>7. Suite possible</h2>
+<p>Une <strong>expérimentation limitée</strong> :</p>
+<ul>
+<li><strong>Cadre</strong> : une PME volontaire, consentement écrit, durée de 4 à 6 semaines.</li>
+<li><strong>Données</strong> : réelles mais <strong>minimisées</strong> (pseudonymisation des tiers), conservées localement.</li>
+<li><strong>Mise en œuvre</strong> :<ol>
+<li>Annoter 30 à 50 documents réels représentatifs et mesurer l'extraction ; décider sur cette base entre règles élargies, OCR et modèle local.</li>
+<li>Faire valider les règles fiscales et le paramétrage TVA, AIB et MECeF par un comptable ; étudier la conformité avec la facturation normalisée de la DGI.</li>
+<li>Relier les comptes à l'annuaire de la PME (rôles déjà en place), activer HTTPS, les sauvegardes et le chiffrement de la base.</li>
+<li>Suivre chaque semaine les erreurs : faux blocages, anomalies manquées, corrections humaines par document, temps de traitement.</li>
+</ol>
+</li>
+<li><strong>Garde-fous maintenus</strong> : l'émission reste soumise à une approbation humaine, et l'outil s'arrête au moindre doute sur un montant.</li>
+</ul>
+<hr />
+<h2>Annexe A — Fiche IA</h2>
+<table>
+<thead>
+<tr>
+<th>Élément</th>
+<th>Déclaration</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>Modèle et version</td>
+<td><code>qwen2.5:3b</code> (Qwen2.5-3B-Instruct, quantification Q4_K_M, empreinte <code>357c53fb659c</code>), servi localement par Ollama 0.40.14 sur CPU (100 % CPU, contexte 4 096 jetons), température 0, graine fixe. Pré-entraîné, <strong>aucun entraînement ni ajustement</strong> par l'équipe. Licence Qwen Research (non commerciale).</td>
+</tr>
+<tr>
+<td>Tâche</td>
+<td>Repérer dans le texte d'un PDF les champs que les règles n'ont pas lus : numéro, dates, conditions de paiement, client, fournisseur, lignes (quantité, prix, remise, TVA). Le modèle ne calcule rien et ne décide rien. Il n'est appelé (mode <code>hybride</code>, par défaut) que si les règles n'ont lu aucune ligne ou un champ essentiel, et ne complète que ces champs.</td>
+</tr>
+<tr>
+<td>Données et séparation des jeux</td>
+<td>13 documents fictifs (<code>data/corpus_ia/</code>). <strong>Dev</strong> (4) : les 3 PDF de démo et le document hors format, utilisés pour écrire les règles, le prompt et le garde-fou. <strong>Test</strong> (9) : d'autres mises en forme, écrites avant la première exécution du modèle sur elles (le 9e, avec remise et conditions de paiement, ajouté avec ces fonctions). Vérité terrain : ce qui est imprimé ; une valeur non imprimée doit rester vide. <strong>Écart à la séparation</strong> : le garde-fou des conditions de paiement a été corrigé deux fois après analyse du jeu de test (voir « Erreurs observées »).</td>
+</tr>
+<tr>
+<td>Méthode d'évaluation</td>
+<td>Champ par champ (6 d'en-tête + 5 par ligne, 144 champs en test), lignes appariées par désignation. Catégories : correct, manquant, faux, inventé, erreur non signalée (fausse mais présentée « validée »). Quatre configurations sur les mêmes documents : règles, modèle brut, modèle + garde-fou, hybride. Les réponses du modèle sont enregistrées : <code>python -m scripts.evaluate_ia --rejouer &lt;fichier&gt;</code> recalcule garde-fou et notation sans Ollama (résultats exactement reproductibles). Détail : <code>docs/RESULTATS_IA.md</code>, <code>docs/RESULTATS_IA_execution1.md</code>.</td>
+</tr>
+<tr>
+<td>Résultats (jeu test, 2 exécutions)</td>
+<td>Hybride : <strong>132 puis 124/144</strong> corrects (règles seules : 68/144), <strong>0 valeur inventée retenue, 0 erreur non signalée</strong>, 82 puis 73 champs à confirmer, 2 lignes parasites signalées à la 2e exécution. Modèle brut : 126 puis 114/144, 6 valeurs inventées à chaque exécution. Le garde-fou n'a retiré aucune valeur juste. Temps du modèle : médiane 28 s, maximum 46 s par document. Jeu dev : hybride 59/59, modèle appelé pour 1 document sur 4. Réponses différentes pour 5 documents sur 9 d'une exécution à l'autre malgré la température nulle.</td>
+</tr>
+<tr>
+<td>Erreurs observées</td>
+<td><strong>Conditions de paiement inventées</strong> : avec un exemple dans le prompt, le modèle le recopiait sur 5 documents qui n'en portaient pas ; sans exemple, il y plaçait une autre ligne (en-tête de tableau, pied de page, « Doit », phrase sans délai). Corrigé : exemple retiré, et une condition n'est reprise que si elle est écrite, s'interprète comme un délai et figure sur une ligne qui parle de paiement. Autres erreurs, toutes signalées : prix non rendus (tableau en colonnes, montants « 425.000 F CFA »), désignation préfixée de la quantité (« 3 x Bureau… ») ou tronquée, fournisseur suivi de son adresse, client non trouvé (en-tête sur deux colonnes, message WhatsApp), champs décalés d'une colonne (désignation « 2 »).</td>
+</tr>
+<tr>
+<td>Seuils de revue humaine</td>
+<td>Toute valeur issue du modèle est « à vérifier », jamais validée d'office. Une date, un nombre ou une condition de paiement n'est repris que s'il figure dans le document (dans la ligne de l'article pour quantité, prix et remise) ; sinon il est écarté et la raison est affichée. Un texte non retrouvé tel quel est signalé. Une échéance déduite des conditions est calculée par le code et marquée « calculée, à confirmer ». Les anomalies, le blocage de l'approbation et la validation humaine s'appliquent ensuite comme pour les règles.</td>
+</tr>
+<tr>
+<td>Limites</td>
+<td>Corpus petit et rédigé par l'équipe (pas de vraies factures, pas d'annotation par un tiers) ; séparation dev/test entamée pour les conditions de paiement. Environ 28 s par document sur CPU, résultats variables d'une exécution à l'autre. Contexte de 4 096 jetons (documents d'une page). PDF scannés non couverts (OCR non évalué). Français uniquement. Pour un usage commercial, changer de modèle (Qwen2.5-1.5B ou 7B, Apache-2.0) et refaire l'évaluation.</td>
+</tr>
+<tr>
+<td>Relances</td>
+<td>Gabarits déterministes ; si un modèle rédige, le texte est rejeté s'il ne contient pas le montant exact. Approbation humaine, envoi simulé.</td>
+</tr>
+<tr>
+<td>Outils d'IA utilisés pendant le développement</td>
+<td><em>[à confirmer par l'équipe]</em> ChatGPT et Gemini (cadrage, recherche, planification), Claude (assistance à l'écriture du code et de la documentation). Le code produit est couvert par les 81 tests automatisés et a été relu.</td>
+</tr>
+</tbody>
+</table>
+<div style="break-before: page; page-break-before: always"></div>
+
+<h2>Annexe B — Composants et licences (à vérifier sur les fiches officielles avant la remise)</h2>
+<table>
+<thead>
+<tr>
+<th>Composant</th>
+<th>Version</th>
+<th>Licence</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>FastAPI / Starlette / Uvicorn</td>
+<td>0.165.0 / 1.10.0 / 0.54.0</td>
+<td>MIT / BSD-3 / BSD-3</td>
+</tr>
+<tr>
+<td>Pydantic · python-multipart</td>
+<td>2.14.4 · 0.0.34</td>
+<td>MIT · Apache-2.0</td>
+</tr>
+<tr>
+<td><strong>PyMuPDF</strong></td>
+<td>1.28.2</td>
+<td><strong>AGPL-3.0</strong> ou licence commerciale : à revoir avant toute diffusion en service hébergé (alternatives : pypdf, BSD ; pdfplumber, MIT)</td>
+</tr>
+<tr>
+<td>ReportLab (édition libre)</td>
+<td>5.1.0</td>
+<td>BSD</td>
+</tr>
+<tr>
+<td>SQLite</td>
+<td>3.50.4</td>
+<td>domaine public</td>
+</tr>
+<tr>
+<td>pytest · httpx</td>
+<td>9.1.1 · 0.28.1</td>
+<td>MIT · BSD-3</td>
+</tr>
+<tr>
+<td>React · React Router · Recharts</td>
+<td>18.3.1 · 7.18.6 · 3.11.1</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td>Vite · Tailwind CSS · TypeScript · lucide-react</td>
+<td>5.4.8 · 3.4.17 · 5.6.3 · 0.446.0</td>
+<td>MIT · MIT · Apache-2.0 · ISC</td>
+</tr>
+<tr>
+<td>Ollama (serveur de modèle local, facultatif)</td>
+<td>0.40.14</td>
+<td>MIT</td>
+</tr>
+<tr>
+<td><strong>Modèle <code>qwen2.5:3b</code></strong> (Qwen2.5-3B-Instruct, GGUF Q4_K_M, empreinte <code>357c53fb659c</code>)</td>
+<td>—</td>
+<td><strong>Qwen Research License</strong> : usage non commercial. Pour un usage commercial, passer à Qwen2.5-1.5B ou 7B (Apache-2.0) et refaire l'évaluation</td>
+</tr>
+<tr>
+<td>Markdown (génération du rapport)</td>
+<td>3.11.3</td>
+<td>BSD-3</td>
+</tr>
+<tr>
+<td>Maquette d'interface (composant préexistant)</td>
+<td>—</td>
+<td>générée avec Bolt puis reprise et connectée à l'API par l'équipe</td>
+</tr>
+<tr>
+<td><strong>Code du prototype</strong></td>
+<td>1.0.0</td>
+<td><strong>MIT</strong> (fichier <code>LICENSE</code>)</td>
+</tr>
+</tbody>
+</table></body></html>

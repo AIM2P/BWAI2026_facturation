@@ -1,0 +1,31 @@
+{
+  "customers": [
+    {
+      "customer_id": "CLI-001",
+      "name": "Entreprise Demo SARL"
+    }
+  ],
+  "items": [
+    {
+      "sku": "ART-001",
+      "description": "Papier A4 ramette",
+      "reference_unit_price": "2500",
+      "tolerance_percent": "10"
+    },
+    {
+      "sku": "ART-002",
+      "description": "Cartouche imprimante",
+      "reference_unit_price": "15000",
+      "tolerance_percent": "10"
+    }
+  ],
+  "taxes": [
+    {
+      "code": "DEMO_ZERO",
+      "rate_percent": "0",
+      "description": "Taux fictif de démonstration uniquement"
+    }
+  ],
+  "currency": "XOF",
+  "warning": "Référentiel pédagogique entièrement fictif. Ne pas utiliser comme référentiel comptable ou fiscal réel."
+}

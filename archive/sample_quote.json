@@ -1,0 +1,28 @@
+{
+  "document_id": "DEV-2026-001",
+  "customer_name": "Entreprise Demo SARL",
+  "quote_number": "DEV-2026-001",
+  "quote_date": "2026-11-20",
+  "currency": "XOF",
+  "payment_terms": "Paiement à 30 jours",
+  "items": [
+    {
+      "sku": "ART-001",
+      "description": "Papier A4 ramette",
+      "quantity": "10",
+      "unit_price": "2500",
+      "discount_percent": "0"
+    },
+    {
+      "sku": "ART-002",
+      "description": "Cartouche imprimante",
+      "quantity": "2",
+      "unit_price": "15000",
+      "discount_percent": "5"
+    }
+  ],
+  "declared_subtotal": "53500",
+  "tax_rate_percent_demo_only": "0",
+  "declared_total": "53500",
+  "note": "Données entièrement fictives. Le taux de taxe est une valeur de démonstration, pas une règle fiscale."
+}

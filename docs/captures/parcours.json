@@ -1,0 +1,261 @@
+{
+  "doublon": true,
+  "extraction": {
+    "numeroFacture": [
+      "GO-8821",
+      "valide",
+      null
+    ],
+    "dateFacture": [
+      "2026-11-21",
+      "valide",
+      null
+    ],
+    "dateEcheance": [
+      "",
+      "a_verifier",
+      "Date d’échéance absente du document"
+    ],
+    "client": [
+      "Pharmacie du Centre",
+      "valide",
+      null
+    ],
+    "fournisseur": [
+      "GLOBAL OFFICE Équipements",
+      "valide",
+      null
+    ],
+    "totalTTCOcr": [
+      2715937,
+      "incoherent",
+      "Écart de 4 300 FCFA avec le recalcul"
+    ]
+  },
+  "extraction_lignes": [
+    {
+      "designation": [
+        "Bureau direction + fauteuil ergonomique",
+        "valide",
+        null
+      ],
+      "quantite": [
+        4,
+        "valide",
+        null
+      ],
+      "prixUnitaire": [
+        510000,
+        "incoherent",
+        "Prix catalogue : 425 000 FCFA — écart de 20,0 %"
+      ],
+      "tva": [
+        18,
+        "valide",
+        null
+      ],
+      "remise": [
+        0,
+        "valide",
+        null
+      ]
+    },
+    {
+      "designation": [
+        "Ramette papier A4 80g (carton de 10)",
+        "valide",
+        null
+      ],
+      "quantite": [
+        12,
+        "valide",
+        null
+      ],
+      "prixUnitaire": [
+        24500,
+        "valide",
+        null
+      ],
+      "tva": [
+        9,
+        "incoherent",
+        "Taux catalogue : 18 % — le document indique 9 %"
+      ],
+      "remise": [
+        5,
+        "valide",
+        null
+      ]
+    }
+  ],
+  "extraction_totaux_calcules": [
+    2319300,
+    392337,
+    2711637
+  ],
+  "facture_creee": {
+    "numero": "PROV-00012",
+    "totals": {
+      "totalHT": 2319300,
+      "totalTVA": 417474,
+      "totalTTC": 2736774,
+      "totalRemise": 14700
+    },
+    "version": 1
+  },
+  "livraison": {
+    "http": 200,
+    "numero": "BL-GO-8821",
+    "ecart": "« Bureau direction + fauteuil ergonomique » : 4 facturé(s), 3 livré(s) selon le BL-GO-8821. Corriger la quantité facturée ou justifier l'écart."
+  },
+  "approbation_par_saisie": {
+    "http": 403,
+    "message": "Action réservée au rôle « Approbation (responsable) » (vous êtes « Saisie (comptable) »)."
+  },
+  "apres_correction_quantite": {
+    "totals": {
+      "totalHT": 1809300,
+      "totalTVA": 325674,
+      "totalTTC": 2134974,
+      "totalRemise": 14700
+    },
+    "version": 3
+  },
+  "approbation_refusee": {
+    "http": 409,
+    "message": "Approbation refusée : 2 anomalie(s) bloquante(s) à traiter d'abord — Prix hors tolérance catalogue ; Total TTC du document incohérent."
+  },
+  "anomalies_facture": [
+    [
+      "QUANTITE_LIVREE_DIFFERENTE",
+      "majeure",
+      "Quantité facturée différente de la quantité livrée",
+      "corrigee"
+    ],
+    [
+      "MECEF_ABSENT",
+      "mineure",
+      "Code MECeF/DGI non détecté",
+      "nouvelle"
+    ],
+    [
+      "TOTAL_SOURCE_INCOHERENT",
+      "majeure",
+      "Total TTC du document incohérent",
+      "nouvelle"
+    ],
+    [
+      "PRIX_HORS_TOLERANCE",
+      "majeure",
+      "Prix hors tolérance catalogue",
+      "nouvelle"
+    ]
+  ],
+  "approbation": {
+    "http": 200,
+    "statut": "approuvee",
+    "version": 4
+  },
+  "emission": {
+    "provisoire": "PROV-00012",
+    "definitif": "FAC-2026-00005",
+    "rejeu": "FAC-2026-00005",
+    "canal": "WhatsApp",
+    "destinataire": "+229 01 23 61 22 87",
+    "reference": "MOMO-FICTIF-FAC-2026-00005"
+  },
+  "avoir": {
+    "http": 200,
+    "numero": "AV-2026-00001",
+    "totals": {
+      "totalHT": -510000,
+      "totalTVA": -91800,
+      "totalTTC": -601800,
+      "totalRemise": 0
+    }
+  },
+  "apres_avoir": {
+    "totals": {
+      "totalHT": 1809300,
+      "totalTVA": 325674,
+      "totalTTC": 2134974,
+      "totalRemise": 14700
+    },
+    "resteDu": 1533174,
+    "montantCredite": 601800
+  },
+  "relances": [
+    [
+      "FAC-2026-00001",
+      "Ministère des Finances Publics",
+      41,
+      3,
+      10496100
+    ],
+    [
+      "FAC-2026-00002",
+      "KORA INDUSTRIE SARL",
+      22,
+      2,
+      1132800
+    ],
+    [
+      "FAC-2026-00003",
+      "Ministère des Finances Publics",
+      8,
+      1,
+      1111800
+    ]
+  ],
+  "ia": {
+    "http": 200,
+    "secondes": 28.9,
+    "extracteur": "règles + modèle local qwen2.5:3b (numéro, date, fournisseur, conditions de paiement, lignes)",
+    "lignes": [
+      {
+        "designation": [
+          "Ramette papier A4 80g (carton de 10)",
+          "a_verifier",
+          "Repéré par le modèle local dans le document — à confirmer"
+        ],
+        "quantite": [
+          10,
+          "a_verifier",
+          "Repéré par le modèle local dans le document — à confirmer"
+        ],
+        "prixUnitaire": [
+          24500,
+          "a_verifier",
+          "Repéré par le modèle local dans le document — à confirmer"
+        ],
+        "tva": [
+          18,
+          "a_verifier",
+          "Repéré par le modèle local dans le document — à confirmer"
+        ]
+      },
+      {
+        "designation": [
+          "Toner noir haute capacité",
+          "a_verifier",
+          "Repéré par le modèle local dans le document — à confirmer"
+        ],
+        "quantite": [
+          4,
+          "a_verifier",
+          "Repéré par le modèle local dans le document — à confirmer"
+        ],
+        "prixUnitaire": [
+          62000,
+          "a_verifier",
+          "Repéré par le modèle local dans le document — à confirmer"
+        ],
+        "tva": [
+          18,
+          "a_verifier",
+          "Repéré par le modèle local dans le document — à confirmer"
+        ]
+      }
+    ]
+  }
+}

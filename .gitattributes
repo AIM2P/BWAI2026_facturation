@@ -1,0 +1,12 @@
+# Fins de ligne normalisées ; fichiers binaires jamais convertis (les PDF générés contiennent du texte brut
+# et seraient sinon corrompus par la conversion LF/CRLF de Windows).
+* text=auto
+*.pdf binary
+*.png binary
+*.jpg binary
+*.docx binary
+*.ico binary
+*.woff binary
+*.woff2 binary
+*.sh text eol=lf
+*.ps1 text eol=crlf

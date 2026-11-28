@@ -1,0 +1,468 @@
+{
+  "synthese": {
+    "machine": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel — Windows 11, Python 3.14.7",
+    "repetitions_temps": 15,
+    "extraction_format_cible": {
+      "corrects": 40,
+      "evalues": 40
+    },
+    "extraction_hors_format": {
+      "corrects": 5,
+      "evalues": 9
+    },
+    "anomalies": {
+      "vrais_positifs": 10,
+      "faux_positifs": 0,
+      "manquees": 0,
+      "precision": 1.0,
+      "rappel": 1.0
+    },
+    "blocages": {
+      "corrects": 4,
+      "documents": 4
+    },
+    "temps_ms_mediane": {
+      "1_facture_technoserve_valide.pdf": 4.7,
+      "2_facture_globaloffice_anomalies.pdf": 4.8,
+      "3_devis_client_inconnu.pdf": 4.6,
+      "4_hors_format.pdf": 3.5
+    },
+    "temps_ms_max": {
+      "1_facture_technoserve_valide.pdf": 5.6,
+      "2_facture_globaloffice_anomalies.pdf": 5.6,
+      "3_devis_client_inconnu.pdf": 5.4,
+      "4_hors_format.pdf": 5.6
+    }
+  },
+  "documents": [
+    {
+      "document": "1_facture_technoserve_valide.pdf",
+      "champs": [
+        {
+          "champ": "numeroFacture",
+          "attendu": "TS-2026-0477",
+          "obtenu": "TS-2026-0477",
+          "confiance": "valide",
+          "correct": true
+        },
+        {
+          "champ": "dateFacture",
+          "attendu": "2026-11-20",
+          "obtenu": "2026-11-20",
+          "confiance": "valide",
+          "correct": true
+        },
+        {
+          "champ": "dateEcheance",
+          "attendu": "2026-12-20",
+          "obtenu": "2026-12-20",
+          "confiance": "valide",
+          "correct": true
+        },
+        {
+          "champ": "client",
+          "attendu": "Ministère des Finances Publics",
+          "obtenu": "Ministère des Finances Publics",
+          "confiance": "valide",
+          "correct": true
+        },
+        {
+          "champ": "fournisseur",
+          "attendu": "TECHNO-SERVE Informatique",
+          "obtenu": "TECHNO-SERVE Informatique",
+          "confiance": "valide",
+          "correct": true
+        },
+        {
+          "champ": "l0.designation",
+          "attendu": "Ordinateur portable professionnel 15\"",
+          "obtenu": "Ordinateur portable professionnel 15\"",
+          "confiance": "valide",
+          "correct": true
+        },
+        {
+          "champ": "l0.quantite",
+          "attendu": 3,
+          "obtenu": 3,
+          "confiance": "valide",
+          "correct": true
+        },
+        {
+          "champ": "l0.prixUnitaire",
+          "attendu": 645000,
+          "obtenu": 645000,
+          "confiance": "valide",
+          "correct": true
+        },
+        {
+          "champ": "l0.tva",
+          "attendu": 18,
+          "obtenu": 18,
+          "confiance": "valide",
+          "correct": true
+        },
+        {
+          "champ": "l1.designation",
+          "attendu": "Contrat de maintenance annuel",
+          "obtenu": "Contrat de maintenance annuel",
+          "confiance": "valide",
+          "correct": true
+        },
+        {
+          "champ": "l1.quantite",
+          "attendu": 1,
+          "obtenu": 1,
+          "confiance": "valide",
+          "correct": true
+        },
+        {
+          "champ": "l1.prixUnitaire",
+          "attendu": 1200000,
+          "obtenu": 1200000,
+          "confiance": "valide",
+          "correct": true
+        },
+        {
+          "champ": "l1.tva",
+          "attendu": 18,
+          "obtenu": 18,
+          "confiance": "valide",
+          "correct": true
+        }
+      ],
+      "champs_corrects": 13,
+      "champs_evalues": 13,
+      "anomalies_attendues": [],
+      "anomalies_detectees": [],
+      "vrais_positifs": 0,
+      "faux_positifs": [],
+      "manquees": [],
+      "blocage_attendu": false,
+      "blocage_obtenu": false,
+      "champs_a_verifier": 0
+    },
+    {
+      "document": "2_facture_globaloffice_anomalies.pdf",
+      "champs": [
+        {
+          "champ": "numeroFacture",
+          "attendu": "GO-8821",
+          "obtenu": "GO-8821",
+          "confiance": "valide",
+          "correct": true
+        },
+        {
+          "champ": "dateFacture",
+          "attendu": "2026-11-21",
+          "obtenu": "2026-11-21",
+          "confiance": "valide",
+          "correct": true
+        },
+        {
+          "champ": "dateEcheance",
+          "attendu": null,
+          "obtenu": "",
+          "confiance": "a_verifier",
+          "correct": true
+        },
+        {
+          "champ": "client",
+          "attendu": "Pharmacie du Centre",
+          "obtenu": "Pharmacie du Centre",
+          "confiance": "valide",
+          "correct": true
+        },
+        {
+          "champ": "fournisseur",
+          "attendu": "GLOBAL OFFICE Équipements",
+          "obtenu": "GLOBAL OFFICE Équipements",
+          "confiance": "valide",
+          "correct": true
+        },
+        {
+          "champ": "l0.designation",
+          "attendu": "Bureau direction + fauteuil ergonomique",
+          "obtenu": "Bureau direction + fauteuil ergonomique",
+          "confiance": "valide",
+          "correct": true
+        },
+        {
+          "champ": "l0.quantite",
+          "attendu": 4,
+          "obtenu": 4,
+          "confiance": "valide",
+          "correct": true
+        },
+        {
+          "champ": "l0.prixUnitaire",
+          "attendu": 510000,
+          "obtenu": 510000,
+          "confiance": "incoherent",
+          "correct": true
+        },
+        {
+          "champ": "l0.tva",
+          "attendu": 18,
+          "obtenu": 18,
+          "confiance": "valide",
+          "correct": true
+        },
+        {
+          "champ": "l1.designation",
+          "attendu": "Ramette papier A4 80g (carton de 10)",
+          "obtenu": "Ramette papier A4 80g (carton de 10)",
+          "confiance": "valide",
+          "correct": true
+        },
+        {
+          "champ": "l1.quantite",
+          "attendu": 12,
+          "obtenu": 12,
+          "confiance": "valide",
+          "correct": true
+        },
+        {
+          "champ": "l1.prixUnitaire",
+          "attendu": 24500,
+          "obtenu": 24500,
+          "confiance": "valide",
+          "correct": true
+        },
+        {
+          "champ": "l1.tva",
+          "attendu": 9,
+          "obtenu": 9,
+          "confiance": "incoherent",
+          "correct": true
+        },
+        {
+          "champ": "l1.remise",
+          "attendu": 5,
+          "obtenu": 5,
+          "confiance": "valide",
+          "correct": true
+        }
+      ],
+      "champs_corrects": 14,
+      "champs_evalues": 14,
+      "anomalies_attendues": [
+        "ECHEANCE_MANQUANTE",
+        "MECEF_ABSENT",
+        "PRIX_HORS_TOLERANCE",
+        "QUANTITE_LIVREE_DIFFERENTE",
+        "TOTAL_SOURCE_INCOHERENT",
+        "TVA_DIFFERENTE"
+      ],
+      "anomalies_detectees": [
+        "ECHEANCE_MANQUANTE",
+        "MECEF_ABSENT",
+        "PRIX_HORS_TOLERANCE",
+        "QUANTITE_LIVREE_DIFFERENTE",
+        "TOTAL_SOURCE_INCOHERENT",
+        "TVA_DIFFERENTE"
+      ],
+      "vrais_positifs": 6,
+      "faux_positifs": [],
+      "manquees": [],
+      "blocage_attendu": true,
+      "blocage_obtenu": true,
+      "champs_a_verifier": 3
+    },
+    {
+      "document": "3_devis_client_inconnu.pdf",
+      "champs": [
+        {
+          "champ": "numeroFacture",
+          "attendu": "DEV-2026-031",
+          "obtenu": "DEV-2026-031",
+          "confiance": "valide",
+          "correct": true
+        },
+        {
+          "champ": "dateFacture",
+          "attendu": "2026-11-22",
+          "obtenu": "2026-11-22",
+          "confiance": "valide",
+          "correct": true
+        },
+        {
+          "champ": "dateEcheance",
+          "attendu": "2026-12-22",
+          "obtenu": "2026-12-22",
+          "confiance": "valide",
+          "correct": true
+        },
+        {
+          "champ": "client",
+          "attendu": "Boutique Nouvelle Vision",
+          "obtenu": "Boutique Nouvelle Vision",
+          "confiance": "a_verifier",
+          "correct": true
+        },
+        {
+          "champ": "fournisseur",
+          "attendu": "PAPETERIE UNION",
+          "obtenu": "PAPETERIE UNION",
+          "confiance": "valide",
+          "correct": true
+        },
+        {
+          "champ": "l0.designation",
+          "attendu": "Toner noir haute capacité",
+          "obtenu": "Toner noir haute capacité",
+          "confiance": "valide",
+          "correct": true
+        },
+        {
+          "champ": "l0.quantite",
+          "attendu": 5,
+          "obtenu": 5,
+          "confiance": "valide",
+          "correct": true
+        },
+        {
+          "champ": "l0.prixUnitaire",
+          "attendu": 62000,
+          "obtenu": 62000,
+          "confiance": "valide",
+          "correct": true
+        },
+        {
+          "champ": "l0.tva",
+          "attendu": 18,
+          "obtenu": 18,
+          "confiance": "valide",
+          "correct": true
+        },
+        {
+          "champ": "l1.designation",
+          "attendu": "Classeurs à levier (lot de 20)",
+          "obtenu": "Classeurs à levier (lot de 20)",
+          "confiance": "a_verifier",
+          "correct": true
+        },
+        {
+          "champ": "l1.quantite",
+          "attendu": null,
+          "obtenu": 0,
+          "confiance": "a_verifier",
+          "correct": true
+        },
+        {
+          "champ": "l1.prixUnitaire",
+          "attendu": 18000,
+          "obtenu": 18000,
+          "confiance": "valide",
+          "correct": true
+        },
+        {
+          "champ": "l1.tva",
+          "attendu": 18,
+          "obtenu": 18,
+          "confiance": "valide",
+          "correct": true
+        }
+      ],
+      "champs_corrects": 13,
+      "champs_evalues": 13,
+      "anomalies_attendues": [
+        "CLIENT_INCONNU",
+        "PRODUIT_INCONNU",
+        "QUANTITE_INVALIDE"
+      ],
+      "anomalies_detectees": [
+        "CLIENT_INCONNU",
+        "PRODUIT_INCONNU",
+        "QUANTITE_INVALIDE"
+      ],
+      "vrais_positifs": 3,
+      "faux_positifs": [],
+      "manquees": [],
+      "blocage_attendu": true,
+      "blocage_obtenu": true,
+      "champs_a_verifier": 3
+    },
+    {
+      "document": "4_hors_format.pdf",
+      "champs": [
+        {
+          "champ": "numeroFacture",
+          "attendu": "HF-2026-12",
+          "obtenu": "HF-2026-12",
+          "confiance": "valide",
+          "correct": true
+        },
+        {
+          "champ": "dateFacture",
+          "attendu": "2026-11-23",
+          "obtenu": "2026-11-23",
+          "confiance": "valide",
+          "correct": true
+        },
+        {
+          "champ": "dateEcheance",
+          "attendu": "2026-12-23",
+          "obtenu": "2026-12-23",
+          "confiance": "valide",
+          "correct": true
+        },
+        {
+          "champ": "client",
+          "attendu": "Cabinet Dossou & Associés",
+          "obtenu": "Cabinet Dossou & Associés",
+          "confiance": "valide",
+          "correct": true
+        },
+        {
+          "champ": "fournisseur",
+          "attendu": "TECHNO-SERVE Informatique",
+          "obtenu": "TECHNO-SERVE Informatique",
+          "confiance": "valide",
+          "correct": true
+        },
+        {
+          "champ": "l0.designation",
+          "attendu": "Prestation de conseil (jour)",
+          "obtenu": null,
+          "confiance": null,
+          "correct": false
+        },
+        {
+          "champ": "l0.quantite",
+          "attendu": 2,
+          "obtenu": null,
+          "confiance": null,
+          "correct": false
+        },
+        {
+          "champ": "l0.prixUnitaire",
+          "attendu": 150000,
+          "obtenu": null,
+          "confiance": null,
+          "correct": false
+        },
+        {
+          "champ": "l0.tva",
+          "attendu": 18,
+          "obtenu": null,
+          "confiance": null,
+          "correct": false
+        }
+      ],
+      "champs_corrects": 5,
+      "champs_evalues": 9,
+      "anomalies_attendues": [
+        "AUCUNE_LIGNE"
+      ],
+      "anomalies_detectees": [
+        "AUCUNE_LIGNE"
+      ],
+      "vrais_positifs": 1,
+      "faux_positifs": [],
+      "manquees": [],
+      "blocage_attendu": true,
+      "blocage_obtenu": true,
+      "champs_a_verifier": 4
+    }
+  ]
+}

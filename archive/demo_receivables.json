@@ -1,0 +1,7 @@
+[
+  {"number": "FAC-2026-001", "client": "Société Atlantique SARL", "due_date": "2026-10-15", "amount_ttc": "295000", "status": "IMPAYEE"},
+  {"number": "FAC-2026-002", "client": "Cotonou Distribution", "due_date": "2026-11-02", "amount_ttc": "119000", "status": "IMPAYEE"},
+  {"number": "FAC-2026-003", "client": "AgroBénin Export", "due_date": "2026-11-18", "amount_ttc": "472000", "status": "IMPAYEE"},
+  {"number": "FAC-2026-004", "client": "TechServices UAC", "due_date": "2026-11-30", "amount_ttc": "177000", "status": "IMPAYEE"},
+  {"number": "FAC-2026-000", "client": "TechServices UAC", "due_date": "2026-10-20", "amount_ttc": "50000", "status": "PAYEE"}
+]

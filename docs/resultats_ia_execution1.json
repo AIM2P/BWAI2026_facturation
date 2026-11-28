@@ -1,0 +1,2213 @@
+{
+  "modele": "qwen2.5:3b",
+  "statut": {
+    "disponible": true,
+    "modele": "qwen2.5:3b",
+    "detail": "prêt"
+  },
+  "machine": "Intel64 Family 6 Model 186 Stepping 3, GenuineIntel, Python 3.14.7",
+  "prompt": "Tu lis un devis, une facture ou un bon de commande rédigé en français.\nRéponds uniquement par un objet JSON de cette forme :\n{\"numero\": null, \"date\": null, \"echeance\": null, \"conditions_paiement\": null, \"client\": null, \"fournisseur\": null,\n \"total_ht\": null, \"total_tva\": null, \"total_ttc\": null,\n \"lignes\": [{\"reference\": null, \"designation\": null, \"quantite\": null, \"prix_unitaire\": null, \"tva\": null, \"remise\": null}]}\nRègles :\n- Recopie chaque valeur exactement comme elle est écrite dans le document.\n- Si une valeur n'est pas écrite dans le document, mets null. N'invente rien, ne calcule rien, ne déduis rien.\n- \"fournisseur\" = l'entreprise qui émet le document ; \"client\" = celle qui doit payer.\n- \"echeance\" = date limite de paiement, seulement si une date est écrite.\n- \"conditions_paiement\" = la phrase des conditions de paiement, seulement si elle est écrite.\n- \"quantite\" et \"prix_unitaire\" : le nombre seul, sans unité ni devise. \"tva\" et \"remise\" : le taux en %, sans le signe %.\n- Une entrée de \"lignes\" par article facturé.\nDocument :\n---\n",
+  "rejeu": "docs/resultats_ia_execution1.json",
+  "synthese": {
+    "dev": {
+      "regles": {
+        "correct": 55,
+        "manquant": 4,
+        "faux": 0,
+        "invente": 0,
+        "silencieux": 0,
+        "a_verifier": 6,
+        "evalues": 59,
+        "lignes_en_trop": 0
+      },
+      "modele_brut": {
+        "correct": 53,
+        "manquant": 3,
+        "faux": 0,
+        "invente": 3,
+        "silencieux": 0,
+        "a_verifier": 0,
+        "evalues": 59,
+        "lignes_en_trop": 0
+      },
+      "modele_garde_fou": {
+        "correct": 56,
+        "manquant": 3,
+        "faux": 0,
+        "invente": 0,
+        "silencieux": 0,
+        "a_verifier": 49,
+        "evalues": 59,
+        "lignes_en_trop": 0
+      },
+      "hybride": {
+        "correct": 59,
+        "manquant": 0,
+        "faux": 0,
+        "invente": 0,
+        "silencieux": 0,
+        "a_verifier": 10,
+        "evalues": 59,
+        "lignes_en_trop": 0
+      },
+      "documents": 4,
+      "secondes_modele_mediane": 34.2,
+      "secondes_modele_max": 40.1,
+      "appels_modele_hybride": 1
+    },
+    "test": {
+      "regles": {
+        "correct": 68,
+        "manquant": 76,
+        "faux": 0,
+        "invente": 0,
+        "silencieux": 0,
+        "a_verifier": 20,
+        "evalues": 144,
+        "lignes_en_trop": 0
+      },
+      "modele_brut": {
+        "correct": 126,
+        "manquant": 9,
+        "faux": 3,
+        "invente": 6,
+        "silencieux": 0,
+        "a_verifier": 0,
+        "evalues": 144,
+        "lignes_en_trop": 0
+      },
+      "modele_garde_fou": {
+        "correct": 132,
+        "manquant": 10,
+        "faux": 2,
+        "invente": 0,
+        "silencieux": 0,
+        "a_verifier": 120,
+        "evalues": 144,
+        "lignes_en_trop": 0
+      },
+      "hybride": {
+        "correct": 132,
+        "manquant": 10,
+        "faux": 2,
+        "invente": 0,
+        "silencieux": 0,
+        "a_verifier": 82,
+        "evalues": 144,
+        "lignes_en_trop": 0
+      },
+      "documents": 9,
+      "secondes_modele_mediane": 28.9,
+      "secondes_modele_max": 45.8,
+      "appels_modele_hybride": 8
+    }
+  },
+  "documents": {
+    "dev": [
+      {
+        "document": "1_facture_technoserve_valide.pdf",
+        "modele_appele_en_hybride": false,
+        "reponse_valide": true,
+        "secondes_modele": 37.2,
+        "secondes_hybride": 0.0,
+        "extracteur_hybride": "règles déterministes",
+        "regles": {
+          "categories": {
+            "correct": 16,
+            "manquant": 0,
+            "faux": 0,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 0,
+            "evalues": 16,
+            "lignes_en_trop": 0
+          },
+          "erreurs": []
+        },
+        "modele_brut": {
+          "categories": {
+            "correct": 14,
+            "manquant": 2,
+            "faux": 0,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 0,
+            "evalues": 16,
+            "lignes_en_trop": 0
+          },
+          "erreurs": [
+            {
+              "champ": "ligne1.prix_unitaire",
+              "attendu": "645000",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.prix_unitaire",
+              "attendu": "1200000",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            }
+          ]
+        },
+        "modele_garde_fou": {
+          "categories": {
+            "correct": 14,
+            "manquant": 2,
+            "faux": 0,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 14,
+            "evalues": 16,
+            "lignes_en_trop": 0
+          },
+          "erreurs": [
+            {
+              "champ": "ligne1.prix_unitaire",
+              "attendu": "645000",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.prix_unitaire",
+              "attendu": "1200000",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            }
+          ]
+        },
+        "hybride": {
+          "categories": {
+            "correct": 16,
+            "manquant": 0,
+            "faux": 0,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 0,
+            "evalues": 16,
+            "lignes_en_trop": 0
+          },
+          "erreurs": []
+        },
+        "reponse_modele": {
+          "numero": "TS-2026-0477",
+          "date": "2026-11-20",
+          "echeance": "2026-12-20",
+          "conditions_paiement": "30 jours",
+          "client": "Ministère des Finances Publics",
+          "fournisseur": "TECHNO-SERVE Informatique",
+          "total_ht": "3 135 000",
+          "total_tva": "564 300",
+          "total_ttc": "3 699 300",
+          "lignes": [
+            {
+              "reference": "MAT-PC-PRO",
+              "designation": "Ordinateur portable professionnel 15\"",
+              "quantite": "3",
+              "prix_unitaire": null,
+              "tva": "18",
+              "remise": null
+            },
+            {
+              "reference": "SRV-MAINT-ANN",
+              "designation": "Contrat de maintenance annuel",
+              "quantite": "1",
+              "prix_unitaire": null,
+              "tva": "18",
+              "remise": null
+            }
+          ]
+        }
+      },
+      {
+        "document": "2_facture_globaloffice_anomalies.pdf",
+        "modele_appele_en_hybride": false,
+        "reponse_valide": true,
+        "secondes_modele": 31.3,
+        "secondes_hybride": 0.0,
+        "extracteur_hybride": "règles déterministes",
+        "regles": {
+          "categories": {
+            "correct": 16,
+            "manquant": 0,
+            "faux": 0,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 3,
+            "evalues": 16,
+            "lignes_en_trop": 0
+          },
+          "erreurs": []
+        },
+        "modele_brut": {
+          "categories": {
+            "correct": 14,
+            "manquant": 1,
+            "faux": 0,
+            "invente": 1,
+            "silencieux": 0,
+            "a_verifier": 0,
+            "evalues": 16,
+            "lignes_en_trop": 0
+          },
+          "erreurs": [
+            {
+              "champ": "conditions",
+              "attendu": null,
+              "obtenu": "TVA incluse",
+              "categorie": "invente",
+              "signale": null
+            },
+            {
+              "champ": "ligne2.remise",
+              "attendu": "5",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            }
+          ]
+        },
+        "modele_garde_fou": {
+          "categories": {
+            "correct": 15,
+            "manquant": 1,
+            "faux": 0,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 13,
+            "evalues": 16,
+            "lignes_en_trop": 0
+          },
+          "erreurs": [
+            {
+              "champ": "ligne2.remise",
+              "attendu": "5",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            }
+          ]
+        },
+        "hybride": {
+          "categories": {
+            "correct": 16,
+            "manquant": 0,
+            "faux": 0,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 3,
+            "evalues": 16,
+            "lignes_en_trop": 0
+          },
+          "erreurs": []
+        },
+        "reponse_modele": {
+          "numero": "GO-8821",
+          "date": "21/11/2026",
+          "echeance": null,
+          "conditions_paiement": "TVA incluse",
+          "client": "Pharmacie du Centre",
+          "fournisseur": "GLOBAL OFFICE Équipements",
+          "total_ht": "2319300",
+          "total_tva": "392337",
+          "total_ttc": "2715937",
+          "lignes": [
+            {
+              "reference": "MAT-MOB-BUREAU",
+              "designation": "Bureau direction + fauteuil ergonomique",
+              "quantite": "4",
+              "prix_unitaire": "510000",
+              "tva": "18",
+              "remise": null
+            },
+            {
+              "reference": "FRN-PAPIER-A4",
+              "designation": "Ramette papier A4 80g (carton de 10)",
+              "quantite": "12",
+              "prix_unitaire": "24500",
+              "tva": "9",
+              "remise": null
+            }
+          ]
+        }
+      },
+      {
+        "document": "3_devis_client_inconnu.pdf",
+        "modele_appele_en_hybride": false,
+        "reponse_valide": true,
+        "secondes_modele": 40.1,
+        "secondes_hybride": 0.0,
+        "extracteur_hybride": "règles déterministes",
+        "regles": {
+          "categories": {
+            "correct": 16,
+            "manquant": 0,
+            "faux": 0,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 3,
+            "evalues": 16,
+            "lignes_en_trop": 0
+          },
+          "erreurs": []
+        },
+        "modele_brut": {
+          "categories": {
+            "correct": 15,
+            "manquant": 0,
+            "faux": 0,
+            "invente": 1,
+            "silencieux": 0,
+            "a_verifier": 0,
+            "evalues": 16,
+            "lignes_en_trop": 0
+          },
+          "erreurs": [
+            {
+              "champ": "conditions",
+              "attendu": null,
+              "obtenu": "TVA comprise, paiement dans les 30 jours",
+              "categorie": "invente",
+              "signale": null
+            }
+          ]
+        },
+        "modele_garde_fou": {
+          "categories": {
+            "correct": 16,
+            "manquant": 0,
+            "faux": 0,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 13,
+            "evalues": 16,
+            "lignes_en_trop": 0
+          },
+          "erreurs": []
+        },
+        "hybride": {
+          "categories": {
+            "correct": 16,
+            "manquant": 0,
+            "faux": 0,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 3,
+            "evalues": 16,
+            "lignes_en_trop": 0
+          },
+          "erreurs": []
+        },
+        "reponse_modele": {
+          "numero": "DEV-2026-031",
+          "date": "2026-11-22",
+          "echeance": "2026-12-22",
+          "conditions_paiement": "TVA comprise, paiement dans les 30 jours",
+          "client": "Boutique Nouvelle Vision",
+          "fournisseur": "PAPETERIE UNION",
+          "total_ht": "310000",
+          "total_tva": "55800",
+          "total_ttc": "365800",
+          "lignes": [
+            {
+              "reference": "FRN-TONER-BLK",
+              "designation": "Toner noir haute capacité",
+              "quantite": "5",
+              "prix_unitaire": "62000",
+              "tva": "18",
+              "remise": null
+            },
+            {
+              "reference": "FRN-CLASSEUR",
+              "designation": "Classeurs à levier (lot de 20)",
+              "quantite": null,
+              "prix_unitaire": "18000",
+              "tva": "18",
+              "remise": null
+            }
+          ]
+        }
+      },
+      {
+        "document": "4_hors_format.pdf",
+        "modele_appele_en_hybride": true,
+        "reponse_valide": true,
+        "secondes_modele": 24.2,
+        "secondes_hybride": 24.2,
+        "extracteur_hybride": "règles + modèle local qwen2.5:3b (lignes)",
+        "regles": {
+          "categories": {
+            "correct": 7,
+            "manquant": 4,
+            "faux": 0,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 0,
+            "evalues": 11,
+            "lignes_en_trop": 0
+          },
+          "erreurs": [
+            {
+              "champ": "ligne1.designation",
+              "attendu": "Prestation de conseil (jour)",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne1.quantite",
+              "attendu": "2",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne1.prix_unitaire",
+              "attendu": "150000",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne1.tva",
+              "attendu": "18",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            }
+          ]
+        },
+        "modele_brut": {
+          "categories": {
+            "correct": 10,
+            "manquant": 0,
+            "faux": 0,
+            "invente": 1,
+            "silencieux": 0,
+            "a_verifier": 0,
+            "evalues": 11,
+            "lignes_en_trop": 0
+          },
+          "erreurs": [
+            {
+              "champ": "conditions",
+              "attendu": null,
+              "obtenu": "Désignation ; Qté ; PU HT ; TVA",
+              "categorie": "invente",
+              "signale": null
+            }
+          ]
+        },
+        "modele_garde_fou": {
+          "categories": {
+            "correct": 11,
+            "manquant": 0,
+            "faux": 0,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 9,
+            "evalues": 11,
+            "lignes_en_trop": 0
+          },
+          "erreurs": []
+        },
+        "hybride": {
+          "categories": {
+            "correct": 11,
+            "manquant": 0,
+            "faux": 0,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 4,
+            "evalues": 11,
+            "lignes_en_trop": 0
+          },
+          "erreurs": []
+        },
+        "reponse_modele": {
+          "numero": "HF-2026-12",
+          "date": "2026-11-23",
+          "echeance": "2026-12-23",
+          "conditions_paiement": "Désignation ; Qté ; PU HT ; TVA",
+          "client": "Cabinet Dossou & Associés",
+          "fournisseur": "TECHNO-SERVE Informatique",
+          "total_ht": "300000",
+          "total_tva": "54000",
+          "total_ttc": "354000",
+          "lignes": [
+            {
+              "reference": null,
+              "designation": "Prestation de conseil (jour)",
+              "quantite": "2",
+              "prix_unitaire": "150000",
+              "tva": "18",
+              "remise": null
+            }
+          ]
+        }
+      }
+    ],
+    "test": [
+      {
+        "document": "t1_facture_tableau.pdf",
+        "modele_appele_en_hybride": true,
+        "reponse_valide": true,
+        "secondes_modele": 36.7,
+        "secondes_hybride": 36.7,
+        "extracteur_hybride": "règles + modèle local qwen2.5:3b (numéro, date, TVA, lignes)",
+        "regles": {
+          "categories": {
+            "correct": 6,
+            "manquant": 10,
+            "faux": 0,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 2,
+            "evalues": 16,
+            "lignes_en_trop": 0
+          },
+          "erreurs": [
+            {
+              "champ": "numero",
+              "attendu": "TS-2026-0512",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "date",
+              "attendu": "2026-12-03",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne1.designation",
+              "attendu": "Imprimante laser multifonction",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne1.quantite",
+              "attendu": "2",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne1.prix_unitaire",
+              "attendu": "385000",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne1.tva",
+              "attendu": "18",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.designation",
+              "attendu": "Session de formation (jour)",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.quantite",
+              "attendu": "3",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.prix_unitaire",
+              "attendu": "200000",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.tva",
+              "attendu": "18",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            }
+          ]
+        },
+        "modele_brut": {
+          "categories": {
+            "correct": 15,
+            "manquant": 0,
+            "faux": 0,
+            "invente": 1,
+            "silencieux": 0,
+            "a_verifier": 0,
+            "evalues": 16,
+            "lignes_en_trop": 0
+          },
+          "erreurs": [
+            {
+              "champ": "conditions",
+              "attendu": null,
+              "obtenu": "Réf. Désignation Qté Prix unitaire HT TVA MAT-IMPR-LASERImprimante laser multifonction 2 385 000 18 % SRV-FORM-JOURSession de formation (jour) 3 200 000 18 %",
+              "categorie": "invente",
+              "signale": null
+            }
+          ]
+        },
+        "modele_garde_fou": {
+          "categories": {
+            "correct": 16,
+            "manquant": 0,
+            "faux": 0,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 13,
+            "evalues": 16,
+            "lignes_en_trop": 0
+          },
+          "erreurs": []
+        },
+        "hybride": {
+          "categories": {
+            "correct": 16,
+            "manquant": 0,
+            "faux": 0,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 10,
+            "evalues": 16,
+            "lignes_en_trop": 0
+          },
+          "erreurs": []
+        },
+        "reponse_modele": {
+          "numero": "TS-2026-0512",
+          "date": "3 décembre 2026",
+          "echeance": "2 janvier 2027",
+          "conditions_paiement": "Réf. Désignation Qté Prix unitaire HT TVA MAT-IMPR-LASERImprimante laser multifonction 2 385 000 18 % SRV-FORM-JOURSession de formation (jour) 3 200 000 18 %",
+          "client": "KORA INDUSTRIE SARL",
+          "fournisseur": "TECHNO-SERVE Informatique",
+          "total_ht": "1 370 000",
+          "total_tva": "246 600",
+          "total_ttc": "1 616 600",
+          "lignes": [
+            {
+              "reference": "MAT-IMPR-LASER",
+              "designation": "Imprimante laser multifonction",
+              "quantite": "2",
+              "prix_unitaire": "385 000",
+              "tva": "18",
+              "remise": null
+            },
+            {
+              "reference": "SRV-FORM-JOUR",
+              "designation": "Session de formation (jour)",
+              "quantite": "3",
+              "prix_unitaire": "200 000",
+              "tva": "18",
+              "remise": null
+            }
+          ]
+        }
+      },
+      {
+        "document": "t2_devis_montants_a_points.pdf",
+        "modele_appele_en_hybride": true,
+        "reponse_valide": true,
+        "secondes_modele": 33.7,
+        "secondes_hybride": 33.7,
+        "extracteur_hybride": "règles + modèle local qwen2.5:3b (total HT, lignes)",
+        "regles": {
+          "categories": {
+            "correct": 8,
+            "manquant": 8,
+            "faux": 0,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 1,
+            "evalues": 16,
+            "lignes_en_trop": 0
+          },
+          "erreurs": [
+            {
+              "champ": "ligne1.designation",
+              "attendu": "Bureau direction + fauteuil ergonomique",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne1.quantite",
+              "attendu": "3",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne1.prix_unitaire",
+              "attendu": "425000",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne1.tva",
+              "attendu": "18",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.designation",
+              "attendu": "Ramette papier A4 80g (carton de 10)",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.quantite",
+              "attendu": "10",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.prix_unitaire",
+              "attendu": "24500",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.tva",
+              "attendu": "18",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            }
+          ]
+        },
+        "modele_brut": {
+          "categories": {
+            "correct": 13,
+            "manquant": 2,
+            "faux": 0,
+            "invente": 1,
+            "silencieux": 0,
+            "a_verifier": 0,
+            "evalues": 16,
+            "lignes_en_trop": 0
+          },
+          "erreurs": [
+            {
+              "champ": "conditions",
+              "attendu": null,
+              "obtenu": "Offre valable jusqu'au 04/01/2027",
+              "categorie": "invente",
+              "signale": null
+            },
+            {
+              "champ": "ligne1.prix_unitaire",
+              "attendu": "425000",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.prix_unitaire",
+              "attendu": "24500",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            }
+          ]
+        },
+        "modele_garde_fou": {
+          "categories": {
+            "correct": 14,
+            "manquant": 2,
+            "faux": 0,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 13,
+            "evalues": 16,
+            "lignes_en_trop": 0
+          },
+          "erreurs": [
+            {
+              "champ": "ligne1.prix_unitaire",
+              "attendu": "425000",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.prix_unitaire",
+              "attendu": "24500",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            }
+          ]
+        },
+        "hybride": {
+          "categories": {
+            "correct": 14,
+            "manquant": 2,
+            "faux": 0,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 9,
+            "evalues": 16,
+            "lignes_en_trop": 0
+          },
+          "erreurs": [
+            {
+              "champ": "ligne1.prix_unitaire",
+              "attendu": "425000",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.prix_unitaire",
+              "attendu": "24500",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            }
+          ]
+        },
+        "reponse_modele": {
+          "numero": "DV-2026-114",
+          "date": "05/12/2026",
+          "echeance": null,
+          "conditions_paiement": "Offre valable jusqu'au 04/01/2027",
+          "client": "Pharmacie du Centre",
+          "fournisseur": "GLOBAL OFFICE Équipements",
+          "total_ht": "1520000",
+          "total_tva": "273600",
+          "total_ttc": "1793600",
+          "lignes": [
+            {
+              "reference": "3 x Bureau direction + fauteuil ergonomique",
+              "designation": "Bureau direction + fauteuil ergonomique",
+              "quantite": "3",
+              "prix_unitaire": null,
+              "tva": "18",
+              "remise": null
+            },
+            {
+              "reference": "10 x Ramette papier A4 80g (carton de 10)",
+              "designation": "Ramette papier A4 80g (carton de 10)",
+              "quantite": "10",
+              "prix_unitaire": null,
+              "tva": "18",
+              "remise": null
+            }
+          ]
+        }
+      },
+      {
+        "document": "t3_commande_whatsapp.pdf",
+        "modele_appele_en_hybride": true,
+        "reponse_valide": true,
+        "secondes_modele": 27.0,
+        "secondes_hybride": 27.0,
+        "extracteur_hybride": "règles + modèle local qwen2.5:3b (numéro, date, client, fournisseur, conditions de paiement, lignes)",
+        "regles": {
+          "categories": {
+            "correct": 3,
+            "manquant": 13,
+            "faux": 0,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 5,
+            "evalues": 16,
+            "lignes_en_trop": 0
+          },
+          "erreurs": [
+            {
+              "champ": "numero",
+              "attendu": "BC-2026-0098",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "date",
+              "attendu": "2026-11-28",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "conditions",
+              "attendu": "30 jours fin de mois",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "client",
+              "attendu": "Pharmacie du Centre",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "fournisseur",
+              "attendu": "PAPETERIE UNION",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne1.designation",
+              "attendu": "Ramette papier A4 80g (carton de 10)",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne1.quantite",
+              "attendu": "10",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne1.prix_unitaire",
+              "attendu": "24500",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne1.tva",
+              "attendu": "18",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.designation",
+              "attendu": "Toner noir haute capacité",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.quantite",
+              "attendu": "4",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.prix_unitaire",
+              "attendu": "62000",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.tva",
+              "attendu": "18",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            }
+          ]
+        },
+        "modele_brut": {
+          "categories": {
+            "correct": 15,
+            "manquant": 0,
+            "faux": 1,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 0,
+            "evalues": 16,
+            "lignes_en_trop": 0
+          },
+          "erreurs": [
+            {
+              "champ": "ligne1.prix_unitaire",
+              "attendu": "24500",
+              "obtenu": "2450",
+              "categorie": "faux",
+              "signale": null
+            }
+          ]
+        },
+        "modele_garde_fou": {
+          "categories": {
+            "correct": 15,
+            "manquant": 1,
+            "faux": 0,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 14,
+            "evalues": 16,
+            "lignes_en_trop": 0
+          },
+          "erreurs": [
+            {
+              "champ": "ligne1.prix_unitaire",
+              "attendu": "24500",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            }
+          ]
+        },
+        "hybride": {
+          "categories": {
+            "correct": 15,
+            "manquant": 1,
+            "faux": 0,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 14,
+            "evalues": 16,
+            "lignes_en_trop": 0
+          },
+          "erreurs": [
+            {
+              "champ": "ligne1.prix_unitaire",
+              "attendu": "24500",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            }
+          ]
+        },
+        "reponse_modele": {
+          "numero": "BC-2026-0098",
+          "date": "28/11/2026",
+          "echeance": null,
+          "conditions_paiement": "Paiement à 30 jours fin de mois.",
+          "client": "Pharmacie du Centre",
+          "fournisseur": "PAPETERIE UNION",
+          "total_ht": null,
+          "total_tva": null,
+          "total_ttc": null,
+          "lignes": [
+            {
+              "reference": "Ramette papier A4 80g (carton de 10)",
+              "designation": "Ramette papier A4 80g (carton de 10)",
+              "quantite": 10,
+              "prix_unitaire": 2450,
+              "tva": 18,
+              "remise": null
+            },
+            {
+              "reference": "Toner noir haute capacité",
+              "designation": "Toner noir haute capacité",
+              "quantite": 4,
+              "prix_unitaire": 62000,
+              "tva": 18,
+              "remise": null
+            }
+          ]
+        }
+      },
+      {
+        "document": "t4_facture_deux_colonnes.pdf",
+        "modele_appele_en_hybride": true,
+        "reponse_valide": true,
+        "secondes_modele": 24.6,
+        "secondes_hybride": 24.6,
+        "extracteur_hybride": "règles + modèle local qwen2.5:3b (fournisseur, lignes)",
+        "regles": {
+          "categories": {
+            "correct": 5,
+            "manquant": 6,
+            "faux": 0,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 2,
+            "evalues": 11,
+            "lignes_en_trop": 0
+          },
+          "erreurs": [
+            {
+              "champ": "client",
+              "attendu": "Ministère des Finances Publics",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "fournisseur",
+              "attendu": "ÉNERGIE PRO Services",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne1.designation",
+              "attendu": "Abonnement électricité — mensuel",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne1.quantite",
+              "attendu": "3",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne1.prix_unitaire",
+              "attendu": "340000",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne1.tva",
+              "attendu": "9",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            }
+          ]
+        },
+        "modele_brut": {
+          "categories": {
+            "correct": 8,
+            "manquant": 1,
+            "faux": 1,
+            "invente": 1,
+            "silencieux": 0,
+            "a_verifier": 0,
+            "evalues": 11,
+            "lignes_en_trop": 0
+          },
+          "erreurs": [
+            {
+              "champ": "conditions",
+              "attendu": null,
+              "obtenu": "Document fictif — corpus d'évaluation NOVA FACTURE (BWAI 2026)",
+              "categorie": "invente",
+              "signale": null
+            },
+            {
+              "champ": "client",
+              "attendu": "Ministère des Finances Publics",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne1.designation",
+              "attendu": "Abonnement électricité — mensuel",
+              "obtenu": "Abonnement électricité",
+              "categorie": "faux",
+              "signale": null
+            }
+          ]
+        },
+        "modele_garde_fou": {
+          "categories": {
+            "correct": 9,
+            "manquant": 1,
+            "faux": 1,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 9,
+            "evalues": 11,
+            "lignes_en_trop": 0
+          },
+          "erreurs": [
+            {
+              "champ": "client",
+              "attendu": "Ministère des Finances Publics",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne1.designation",
+              "attendu": "Abonnement électricité — mensuel",
+              "obtenu": "Abonnement électricité",
+              "categorie": "faux",
+              "signale": true
+            }
+          ]
+        },
+        "hybride": {
+          "categories": {
+            "correct": 9,
+            "manquant": 1,
+            "faux": 1,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 6,
+            "evalues": 11,
+            "lignes_en_trop": 0
+          },
+          "erreurs": [
+            {
+              "champ": "client",
+              "attendu": "Ministère des Finances Publics",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne1.designation",
+              "attendu": "Abonnement électricité — mensuel",
+              "obtenu": "Abonnement électricité",
+              "categorie": "faux",
+              "signale": true
+            }
+          ]
+        },
+        "reponse_modele": {
+          "numero": "EP-2026-0077",
+          "date": "30/11/2026",
+          "echeance": "15/12/2026",
+          "conditions_paiement": "Document fictif — corpus d'évaluation NOVA FACTURE (BWAI 2026)",
+          "client": null,
+          "fournisseur": "ÉNERGIE PRO Services",
+          "total_ht": "1 020 000",
+          "total_tva": "91 800",
+          "total_ttc": "1 111 800",
+          "lignes": [
+            {
+              "reference": null,
+              "designation": "Abonnement électricité",
+              "quantite": "3",
+              "prix_unitaire": "340 000",
+              "tva": "9",
+              "remise": null
+            }
+          ]
+        }
+      },
+      {
+        "document": "t5_facture_quantite_manquante.pdf",
+        "modele_appele_en_hybride": true,
+        "reponse_valide": true,
+        "secondes_modele": 31.4,
+        "secondes_hybride": 31.4,
+        "extracteur_hybride": "règles + modèle local qwen2.5:3b (lignes)",
+        "regles": {
+          "categories": {
+            "correct": 9,
+            "manquant": 7,
+            "faux": 0,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 0,
+            "evalues": 16,
+            "lignes_en_trop": 0
+          },
+          "erreurs": [
+            {
+              "champ": "ligne1.designation",
+              "attendu": "Transport de marchandises (forfait)",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne1.prix_unitaire",
+              "attendu": "75000",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne1.tva",
+              "attendu": "18",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.designation",
+              "attendu": "Prestation de conseil (jour)",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.quantite",
+              "attendu": "2",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.prix_unitaire",
+              "attendu": "150000",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.tva",
+              "attendu": "18",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            }
+          ]
+        },
+        "modele_brut": {
+          "categories": {
+            "correct": 11,
+            "manquant": 4,
+            "faux": 0,
+            "invente": 1,
+            "silencieux": 0,
+            "a_verifier": 0,
+            "evalues": 16,
+            "lignes_en_trop": 0
+          },
+          "erreurs": [
+            {
+              "champ": "conditions",
+              "attendu": null,
+              "obtenu": "Prestations : Transport de marchandises (forfait) — prix unitaire 75 000 — TVA 18 %, Prestation de conseil (jour) — 2 jours — prix unitaire 150 000 — TVA 18 %",
+              "categorie": "invente",
+              "signale": null
+            },
+            {
+              "champ": "ligne1.prix_unitaire",
+              "attendu": "75000",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne1.tva",
+              "attendu": "18",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.prix_unitaire",
+              "attendu": "150000",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.tva",
+              "attendu": "18",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            }
+          ]
+        },
+        "modele_garde_fou": {
+          "categories": {
+            "correct": 12,
+            "manquant": 4,
+            "faux": 0,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 13,
+            "evalues": 16,
+            "lignes_en_trop": 0
+          },
+          "erreurs": [
+            {
+              "champ": "ligne1.prix_unitaire",
+              "attendu": "75000",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne1.tva",
+              "attendu": "18",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.prix_unitaire",
+              "attendu": "150000",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.tva",
+              "attendu": "18",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            }
+          ]
+        },
+        "hybride": {
+          "categories": {
+            "correct": 12,
+            "manquant": 4,
+            "faux": 0,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 8,
+            "evalues": 16,
+            "lignes_en_trop": 0
+          },
+          "erreurs": [
+            {
+              "champ": "ligne1.prix_unitaire",
+              "attendu": "75000",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne1.tva",
+              "attendu": "18",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.prix_unitaire",
+              "attendu": "150000",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.tva",
+              "attendu": "18",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            }
+          ]
+        },
+        "reponse_modele": {
+          "numero": "SL-2026-0331",
+          "date": "2026-11-26",
+          "echeance": "2026-12-11",
+          "conditions_paiement": "Prestations : Transport de marchandises (forfait) — prix unitaire 75 000 — TVA 18 %, Prestation de conseil (jour) — 2 jours — prix unitaire 150 000 — TVA 18 %",
+          "client": "KORA INDUSTRIE SARL",
+          "fournisseur": "SOTRANS LOGistique",
+          "total_ht": null,
+          "total_tva": null,
+          "total_ttc": null,
+          "lignes": [
+            {
+              "reference": null,
+              "designation": "Transport de marchandises (forfait)",
+              "quantite": null,
+              "prix_unitaire": null,
+              "tva": null,
+              "remise": null
+            },
+            {
+              "reference": null,
+              "designation": "Prestation de conseil (jour)",
+              "quantite": "2",
+              "prix_unitaire": null,
+              "tva": null,
+              "remise": null
+            }
+          ]
+        }
+      },
+      {
+        "document": "t6_facture_libelles_differents.pdf",
+        "modele_appele_en_hybride": true,
+        "reponse_valide": true,
+        "secondes_modele": 28.6,
+        "secondes_hybride": 28.6,
+        "extracteur_hybride": "règles + modèle local qwen2.5:3b (numéro, date, échéance, client, fournisseur, lignes)",
+        "regles": {
+          "categories": {
+            "correct": 3,
+            "manquant": 13,
+            "faux": 0,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 5,
+            "evalues": 16,
+            "lignes_en_trop": 0
+          },
+          "erreurs": [
+            {
+              "champ": "numero",
+              "attendu": "GO-2026-9034",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "date",
+              "attendu": "2026-12-01",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "echeance",
+              "attendu": "2026-12-31",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "client",
+              "attendu": "Cabinet Dossou & Associés",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "fournisseur",
+              "attendu": "GLOBAL OFFICE Équipements",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne1.designation",
+              "attendu": "Imprimante laser multifonction",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne1.quantite",
+              "attendu": "1",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne1.prix_unitaire",
+              "attendu": "385000",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne1.tva",
+              "attendu": "18",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.designation",
+              "attendu": "Toner noir haute capacité",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.quantite",
+              "attendu": "6",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.prix_unitaire",
+              "attendu": "62000",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.tva",
+              "attendu": "18",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            }
+          ]
+        },
+        "modele_brut": {
+          "categories": {
+            "correct": 15,
+            "manquant": 0,
+            "faux": 0,
+            "invente": 1,
+            "silencieux": 0,
+            "a_verifier": 0,
+            "evalues": 16,
+            "lignes_en_trop": 0
+          },
+          "erreurs": [
+            {
+              "champ": "conditions",
+              "attendu": null,
+              "obtenu": "Doit",
+              "categorie": "invente",
+              "signale": null
+            }
+          ]
+        },
+        "modele_garde_fou": {
+          "categories": {
+            "correct": 16,
+            "manquant": 0,
+            "faux": 0,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 13,
+            "evalues": 16,
+            "lignes_en_trop": 0
+          },
+          "erreurs": []
+        },
+        "hybride": {
+          "categories": {
+            "correct": 16,
+            "manquant": 0,
+            "faux": 0,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 13,
+            "evalues": 16,
+            "lignes_en_trop": 0
+          },
+          "erreurs": []
+        },
+        "reponse_modele": {
+          "numero": "GO-2026-9034",
+          "date": "1er décembre 2026",
+          "echeance": "31 décembre 2026",
+          "conditions_paiement": "Doit",
+          "client": "Cabinet Dossou & Associés",
+          "fournisseur": "GLOBAL OFFICE Équipements",
+          "total_ht": null,
+          "total_tva": null,
+          "total_ttc": "893 260",
+          "lignes": [
+            {
+              "reference": "Imprimante laser multifonction",
+              "designation": "Imprimante laser multifonction",
+              "quantite": "1",
+              "prix_unitaire": "385000",
+              "tva": "18",
+              "remise": null
+            },
+            {
+              "reference": "Toner noir haute capacité",
+              "designation": "Toner noir haute capacité",
+              "quantite": "6",
+              "prix_unitaire": "62000",
+              "tva": "18",
+              "remise": null
+            }
+          ]
+        }
+      },
+      {
+        "document": "t7_devis_colonnes_espaces.pdf",
+        "modele_appele_en_hybride": true,
+        "reponse_valide": true,
+        "secondes_modele": 28.9,
+        "secondes_hybride": 28.9,
+        "extracteur_hybride": "règles + modèle local qwen2.5:3b (client, fournisseur, lignes)",
+        "regles": {
+          "categories": {
+            "correct": 6,
+            "manquant": 10,
+            "faux": 0,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 3,
+            "evalues": 16,
+            "lignes_en_trop": 0
+          },
+          "erreurs": [
+            {
+              "champ": "client",
+              "attendu": "Coopérative Les Palmiers",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "fournisseur",
+              "attendu": "BTP CONSEIL Ingénierie",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne1.designation",
+              "attendu": "Étude géotechnique de parcelle",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne1.quantite",
+              "attendu": "1",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne1.prix_unitaire",
+              "attendu": "850000",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne1.tva",
+              "attendu": "18",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.designation",
+              "attendu": "Plan d'exécution béton armé",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.quantite",
+              "attendu": "2",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.prix_unitaire",
+              "attendu": "420000",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.tva",
+              "attendu": "18",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            }
+          ]
+        },
+        "modele_brut": {
+          "categories": {
+            "correct": 15,
+            "manquant": 0,
+            "faux": 1,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 0,
+            "evalues": 16,
+            "lignes_en_trop": 0
+          },
+          "erreurs": [
+            {
+              "champ": "fournisseur",
+              "attendu": "BTP CONSEIL Ingénierie",
+              "obtenu": "BTP CONSEIL Ingénierie — Godomey, Abomey-Calavi",
+              "categorie": "faux",
+              "signale": null
+            }
+          ]
+        },
+        "modele_garde_fou": {
+          "categories": {
+            "correct": 15,
+            "manquant": 0,
+            "faux": 1,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 13,
+            "evalues": 16,
+            "lignes_en_trop": 0
+          },
+          "erreurs": [
+            {
+              "champ": "fournisseur",
+              "attendu": "BTP CONSEIL Ingénierie",
+              "obtenu": "BTP CONSEIL Ingénierie — Godomey, Abomey-Calavi",
+              "categorie": "faux",
+              "signale": true
+            }
+          ]
+        },
+        "hybride": {
+          "categories": {
+            "correct": 15,
+            "manquant": 0,
+            "faux": 1,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 11,
+            "evalues": 16,
+            "lignes_en_trop": 0
+          },
+          "erreurs": [
+            {
+              "champ": "fournisseur",
+              "attendu": "BTP CONSEIL Ingénierie",
+              "obtenu": "BTP CONSEIL Ingénierie — Godomey, Abomey-Calavi",
+              "categorie": "faux",
+              "signale": true
+            }
+          ]
+        },
+        "reponse_modele": {
+          "numero": "DEV-BTP-2026-07",
+          "date": "02/12/2026",
+          "echeance": null,
+          "conditions_paiement": null,
+          "client": "Coopérative Les Palmiers",
+          "fournisseur": "BTP CONSEIL Ingénierie — Godomey, Abomey-Calavi",
+          "total_ht": "1690000",
+          "total_tva": "284200",
+          "total_ttc": "1974200",
+          "lignes": [
+            {
+              "reference": "Étude géotechnique de parcelle",
+              "designation": "Étude géotechnique de parcelle",
+              "quantite": "1",
+              "prix_unitaire": "850000",
+              "tva": "18",
+              "remise": null
+            },
+            {
+              "reference": "Plan d'exécution béton armé",
+              "designation": "Plan d'exécution béton armé",
+              "quantite": "2",
+              "prix_unitaire": "420000",
+              "tva": "18",
+              "remise": null
+            }
+          ]
+        }
+      },
+      {
+        "document": "t8_facture_format_cible.pdf",
+        "modele_appele_en_hybride": false,
+        "reponse_valide": true,
+        "secondes_modele": 45.8,
+        "secondes_hybride": 0.0,
+        "extracteur_hybride": "règles déterministes",
+        "regles": {
+          "categories": {
+            "correct": 21,
+            "manquant": 0,
+            "faux": 0,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 1,
+            "evalues": 21,
+            "lignes_en_trop": 0
+          },
+          "erreurs": []
+        },
+        "modele_brut": {
+          "categories": {
+            "correct": 20,
+            "manquant": 0,
+            "faux": 0,
+            "invente": 1,
+            "silencieux": 0,
+            "a_verifier": 0,
+            "evalues": 21,
+            "lignes_en_trop": 0
+          },
+          "erreurs": [
+            {
+              "champ": "conditions",
+              "attendu": null,
+              "obtenu": "TVA incluse. Frais de port inclus. Paiement dans les 30 jours.",
+              "categorie": "invente",
+              "signale": null
+            }
+          ]
+        },
+        "modele_garde_fou": {
+          "categories": {
+            "correct": 21,
+            "manquant": 0,
+            "faux": 0,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 17,
+            "evalues": 21,
+            "lignes_en_trop": 0
+          },
+          "erreurs": []
+        },
+        "hybride": {
+          "categories": {
+            "correct": 21,
+            "manquant": 0,
+            "faux": 0,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 1,
+            "evalues": 21,
+            "lignes_en_trop": 0
+          },
+          "erreurs": []
+        },
+        "reponse_modele": {
+          "numero": "PU-2026-0450",
+          "date": "2026-12-04",
+          "echeance": "2027-01-03",
+          "conditions_paiement": "TVA incluse. Frais de port inclus. Paiement dans les 30 jours.",
+          "client": "Cabinet Dossou & Associés",
+          "fournisseur": "PAPETERIE UNION",
+          "total_ht": "1076000",
+          "total_tva": "193680",
+          "total_ttc": "1269680",
+          "lignes": [
+            {
+              "reference": "FRN-PAPIER-A4",
+              "designation": "Ramette papier A4 80g (carton de 10)",
+              "quantite": "20",
+              "prix_unitaire": "24500",
+              "tva": "18",
+              "remise": null
+            },
+            {
+              "reference": "FRN-TONER-BLK",
+              "designation": "Toner noir haute capacité",
+              "quantite": "8",
+              "prix_unitaire": "62000",
+              "tva": "18",
+              "remise": null
+            },
+            {
+              "reference": "FRN-CLASSEUR",
+              "designation": "Classeurs à levier (lot de 20)",
+              "quantite": "5",
+              "prix_unitaire": "18000",
+              "tva": "18",
+              "remise": null
+            }
+          ]
+        }
+      },
+      {
+        "document": "t9_facture_remise_conditions.pdf",
+        "modele_appele_en_hybride": true,
+        "reponse_valide": true,
+        "secondes_modele": 27.3,
+        "secondes_hybride": 27.3,
+        "extracteur_hybride": "règles + modèle local qwen2.5:3b (lignes)",
+        "regles": {
+          "categories": {
+            "correct": 7,
+            "manquant": 9,
+            "faux": 0,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 1,
+            "evalues": 16,
+            "lignes_en_trop": 0
+          },
+          "erreurs": [
+            {
+              "champ": "ligne1.designation",
+              "attendu": "Abonnement électricité — mensuel",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne1.quantite",
+              "attendu": "2",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne1.prix_unitaire",
+              "attendu": "340000",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne1.tva",
+              "attendu": "9",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne1.remise",
+              "attendu": "10",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.designation",
+              "attendu": "Session de formation (jour)",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.quantite",
+              "attendu": "1",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.prix_unitaire",
+              "attendu": "200000",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.tva",
+              "attendu": "18",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            }
+          ]
+        },
+        "modele_brut": {
+          "categories": {
+            "correct": 14,
+            "manquant": 2,
+            "faux": 0,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 0,
+            "evalues": 16,
+            "lignes_en_trop": 0
+          },
+          "erreurs": [
+            {
+              "champ": "ligne1.prix_unitaire",
+              "attendu": "340000",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.prix_unitaire",
+              "attendu": "200000",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            }
+          ]
+        },
+        "modele_garde_fou": {
+          "categories": {
+            "correct": 14,
+            "manquant": 2,
+            "faux": 0,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 15,
+            "evalues": 16,
+            "lignes_en_trop": 0
+          },
+          "erreurs": [
+            {
+              "champ": "ligne1.prix_unitaire",
+              "attendu": "340000",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.prix_unitaire",
+              "attendu": "200000",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            }
+          ]
+        },
+        "hybride": {
+          "categories": {
+            "correct": 14,
+            "manquant": 2,
+            "faux": 0,
+            "invente": 0,
+            "silencieux": 0,
+            "a_verifier": 10,
+            "evalues": 16,
+            "lignes_en_trop": 0
+          },
+          "erreurs": [
+            {
+              "champ": "ligne1.prix_unitaire",
+              "attendu": "340000",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            },
+            {
+              "champ": "ligne2.prix_unitaire",
+              "attendu": "200000",
+              "obtenu": null,
+              "categorie": "manquant",
+              "signale": true
+            }
+          ]
+        },
+        "reponse_modele": {
+          "numero": "EP-2026-0102",
+          "date": "02/12/2026",
+          "echeance": null,
+          "conditions_paiement": "45 jours fin de mois",
+          "client": "KORA INDUSTRIE SARL",
+          "fournisseur": "ÉNERGIE PRO Services",
+          "total_ht": "812000",
+          "total_tva": "91080",
+          "total_ttc": "903080",
+          "lignes": [
+            {
+              "reference": null,
+              "designation": "Abonnement électricité — mensuel",
+              "quantite": "2",
+              "prix_unitaire": null,
+              "tva": "9",
+              "remise": "10"
+            },
+            {
+              "reference": null,
+              "designation": "Session de formation (jour)",
+              "quantite": "1",
+              "prix_unitaire": null,
+              "tva": "18",
+              "remise": null
+            }
+          ]
+        }
+      }
+    ]
+  }
+}
