@@ -1,146 +1,290 @@
-# NOVA FACTURE — BWAI 2026, cas pratique 2 : automatisation de la facturation
+# NOVA FACTURE — AI-assisted invoicing with the human in control
 
-Prototype local : un devis ou une facture PDF est importé, ses champs sont extraits avec leur source,
-contrôlés, corrigés et validés par un humain ; la facture reçoit un numéro définitif à l'émission (simulée),
-tout est journalisé, et les impayés font l'objet de relances graduées approuvées par un humain.
+**BWAI 2026 hackathon (Benin Workshop on Artificial Intelligence, IFRI-UAC) · Use case 2: invoicing automation**
 
-> **Règle d'or.** L'extraction propose. Le code vérifie et calcule (Decimal). L'humain corrige et valide.
-> Le système journalise. Aucun montant ne dépend d'une sortie libre de modèle.
+NOVA FACTURE turns a supplier quote or invoice (PDF) into a **verifiable draft invoice**, flags every error before it
+costs money, and keeps a human in charge of every decision: approval, issuing, credit notes and payment reminders.
+Everything runs **on a single laptop, offline**, including the AI model.
 
-## Lancer la démo
+> **Golden rule.** Extraction *proposes*. Code *verifies and computes* (exact decimals). A human *corrects and decides*.
+> The system *logs everything*. No amount ever depends on free model output.
 
-Prérequis : **Python 3.14** (seule version testée ; versions exactes des bibliothèques dans `requirements.txt`).
-L'interface compilée (`Interface/dist`) est fournie : **Node.js n'est nécessaire que pour la modifier**.
-Facultatif : [Ollama](https://ollama.com) avec le modèle `qwen2.5:3b` pour l'IA ciblée (sans lui, les règles seules s'appliquent).
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/figures/key_figures_dark.svg">
+    <img alt="Key figures: 40/40 fields on the target layout, 10/10 expected anomalies detected with 0 false alarms, 0 invented values kept by the AI, 124 to 132 of 144 fields on unseen layouts, 81 automated tests plus a 17-step UI test, 100 % local" src="docs/figures/key_figures_light.svg" width="880">
+  </picture>
+</p>
+
+*French version for the jury: [README.fr.md](README.fr.md). The application UI, the jury report and the demo script are in
+French (the hackathon targets Beninese SMEs).*
+
+---
+
+## Contents
+[What it does](#what-it-does) · [Screenshots](#screenshots) · [Architecture](#architecture) ·
+[End-to-end journey](#end-to-end-journey) · [Invoice lifecycle](#invoice-lifecycle) · [Targeted AI under a guard](#targeted-ai-under-a-guard) ·
+[Concurrency and idempotency](#concurrency-idempotency-and-audit) · [Controls](#controls-and-anomaly-severities) ·
+[Roles](#roles-and-test-accounts) · [Quick start](#quick-start) · [Tests and measurements](#tests-and-measurements) ·
+[Limitations](#known-limitations) · [Licenses](#licenses) · [Repository layout](#repository-layout)
+
+## What it does
+
+Every item of the hackathon's mandatory scope (use case 2) is implemented and tested:
+
+| Requirement (terms of reference) | How NOVA FACTURE meets it | Proof |
+|---|---|---|
+| Extract identifiers, lines, quantities, prices, **discounts**, dates, **payment terms**; show the source of each field; never invent | Deterministic rules first, local LLM only for what rules missed; each value keeps its source line and page; missing = empty and flagged | `src/document_parser.py`, `tests/test_ia_guard.py` |
+| Check against reference data: unknown client, duplicate, unusual price, **inconsistency between documents**, **ordered vs delivered** | 20+ controls in three severities; delivery note compared line by line; mismatch blocks approval (test T09) | `src/validation.py`, `tests/test_tdr_socle.py` |
+| Recompute bases, discounts, taxes, rounding, totals with a deterministic engine | Python `Decimal`, discount before VAT, per-line VAT, rounding to the franc (FCFA); printed totals are only a control point | `src/calculations.py` |
+| DRAFT document, human validation, unique number, simulated issue **on a channel** | `DRAFT` watermark PDF, approval by the approver role, final number `FAC-YYYY-NNNNN` assigned once, simulated email / SMS / WhatsApp with a **fictitious** mobile money reference | `src/invoice_service.py` |
+| Idempotency and **concurrent validations**; issued document unchanged; corrections via a **linked credit note** and, if needed, **a new invoice**; full audit trail | Versioned invoices (stale decisions refused), SHA-256 import dedupe, idempotent issue and credit notes, SQL triggers for immutability and append-only audit, corrective invoice | `tests/test_tdr_socle.py`, `tests/test_workflow.py` |
+| Protected data and access, test accounts | Login, hashed passwords, HttpOnly session, three roles enforced server-side, refused accesses logged | `backend/main.py`, `tests/test_api.py` |
+
+## Screenshots
+
+| Extraction review: every field shows its source line | Delivery note check: 4 invoiced, 3 delivered → blocked |
+|---|---|
+| ![Extraction review](docs/captures/02_extraction.png) | ![Delivery note mismatch](docs/captures/03_facture_livraison.png) |
+| **Issued invoice: WhatsApp (simulated), fictitious mobile money ref, credit note** | **Targeted AI on a WhatsApp order the rules cannot read** |
+| ![Issued invoice with credit note](docs/captures/05_facture_emise_avoir.png) | ![AI-assisted extraction](docs/captures/08_extraction_ia.png) |
+
+## Architecture
+
+```mermaid
+flowchart LR
+    subgraph Browser["Browser"]
+        UI["React 18 UI<br/>role-aware screens"]
+    end
+    subgraph Local["Local server · 127.0.0.1:8000 · works offline"]
+        API["FastAPI<br/>session + role checks"]
+        SVC["Invoice service<br/>lifecycle · versions · idempotency"]
+        EXT["Extraction<br/>deterministic rules"]
+        LLM["Local LLM<br/>qwen2.5:3b via Ollama"]
+        GRD["Guard<br/>keep only values written in the PDF"]
+        VAL["Controls<br/>critical · major · minor"]
+        CALC["Decimal engine<br/>discount before VAT · FCFA rounding"]
+        PDF["PDF generator<br/>DRAFT watermark"]
+        DB[("SQLite WAL<br/>immutability + append-only audit triggers")]
+    end
+    UI -- "REST /api · HttpOnly cookie" --> API --> SVC
+    SVC --> EXT
+    EXT -. "only when rules miss fields" .-> LLM --> GRD --> EXT
+    SVC --> VAL --> CALC
+    SVC --> PDF
+    SVC --> DB
+```
+
+| Layer | Technology (tested versions) |
+|---|---|
+| Interface | React 18.3, Vite 5.4, Tailwind 3.4, TypeScript 5.6 (mock-up started with Bolt, then connected to the API) |
+| API | FastAPI 0.165, Uvicorn 0.54, Pydantic 2.14, Python 3.14 |
+| Storage | SQLite 3.50 (single file, WAL, `BEGIN IMMEDIATE` transactions, triggers) |
+| Documents | PyMuPDF 1.28 (text), ReportLab 5.1 (PDF output) |
+| AI (optional) | Ollama 0.40 + `qwen2.5:3b` (Q4_K_M), CPU only, temperature 0 |
+
+## End-to-end journey
+
+✋ marks the steps where a human decides.
+
+```mermaid
+flowchart TD
+    A["Supplier quote or invoice (PDF)"] --> B{"Same file already imported?<br/>SHA-256"}
+    B -- yes --> B1["Existing file reused<br/>no duplicate"]
+    B -- no --> C["Text extraction<br/>PyMuPDF"]
+    C --> D["Field extraction<br/>rules + targeted AI"]
+    D --> E["Confidence per field<br/>valid · to check · inconsistent<br/>+ source line and page"]
+    E --> F["✋ Review next to the PDF<br/>data-entry role"]
+    F --> G["Draft invoice PROV-00012"]
+    G --> H["✋ Delivery note<br/>ordered vs delivered"]
+    H --> I{"Blocking anomaly<br/>or stale version?"}
+    I -- yes --> J["Approval refused<br/>and logged"]
+    J --> F
+    I -- no --> K["✋ Approval<br/>approver role"]
+    K --> L["Simulated issue · email / SMS / WhatsApp<br/>final number FAC-2026-00005 assigned once"]
+    L --> M["✋ Credit note AV-2026-00001<br/>then corrective invoice if needed"]
+    L --> N["Simulated payment<br/>transfer · cash · cheque · mobile money"]
+    L --> O["✋ Graduated reminders<br/>D+1 · D+15 · D+30"]
+```
+
+## Invoice lifecycle
+
+```mermaid
+stateDiagram-v2
+    [*] --> Draft: manual entry or corrective invoice
+    [*] --> PendingApproval: created from a document
+    Draft --> PendingApproval: saved
+    PendingApproval --> PendingApproval: edit creates a new version
+    PendingApproval --> Approved: approver, no blocking anomaly, current version
+    Approved --> PendingApproval: any edit cancels the approval
+    PendingApproval --> Rejected: approver
+    Approved --> Issued: final number assigned once
+    Issued --> Issued: replay ignored, same number
+    Issued --> CreditNote: the only way to correct it
+    CreditNote --> Draft: corrective invoice if needed
+    Issued --> Paid: simulated payment
+    Rejected --> [*]
+    Paid --> [*]
+```
+
+An issued invoice can be neither modified nor deleted: SQL triggers refuse it even if the code tried.
+
+## Targeted AI under a guard
+
+The model is called **only when the rules could not read the document** (unknown layout, WhatsApp message, two-column
+header…), and it may only fill **the fields the rules missed**. The code then checks every proposal against the PDF.
+
+```mermaid
+flowchart TD
+    A["PDF text"] --> B["Deterministic rules"]
+    B --> C{"Lines and key fields<br/>all found?"}
+    C -- yes --> Z["Done in about 5 ms<br/>no AI call"]
+    C -- no --> D{"Local model<br/>available?"}
+    D -- no --> Y["Rules output kept<br/>missing fields flagged"]
+    D -- yes --> E["qwen2.5:3b proposes a JSON<br/>offline · temperature 0"]
+    E --> F{"Is the value written<br/>in the document?"}
+    F -- "yes: dates and numbers exact,<br/>in the item line" --> G["Kept and marked TO CHECK<br/>with its source line"]
+    F -- "no, or not a real payment term" --> H["Rejected<br/>reason shown to the user"]
+    G --> I["Fills only the missing fields"]
+    I --> J["✋ Human confirms<br/>then the same controls apply"]
+```
+
+<p align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="docs/figures/ai_accuracy_dark.svg">
+    <img alt="Correct fields on a held-out test set of 144 fields: rules only 68 and 68, model alone 126 and 114, hybrid 132 and 124; invented values kept: 0, 6 and 0 per run" src="docs/figures/ai_accuracy_light.svg" width="880">
+  </picture>
+</p>
+
+| Held-out test set (9 documents, 144 fields), two runs | Correct fields | Invented values kept | Errors shown as "valid" |
+|---|---|---|---|
+| Rules only | 68 · 68 | 0 · 0 | 0 · 0 |
+| Model alone (raw output) | 126 · 114 | 6 · 6 | — |
+| **Hybrid (what the app runs)** | **132 · 124** | **0 · 0** | **0 · 0** |
+
+Honest reading: the documents and their ground truth were written by the team (no real invoices yet); the model's
+answers vary between runs despite temperature 0; two guard defects on payment terms were **found on the test set,
+fixed and declared** in the AI fact sheet. Model answers are stored, so results can be replayed exactly without Ollama:
+`python -m scripts.evaluate_ia --rejouer docs/resultats_ia.json`.
+
+## Concurrency, idempotency and audit
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor K as Koffi (data entry)
+    actor A as Awa (approver)
+    participant S as Server
+    participant DB as SQLite
+    K->>S: Edit PROV-00012 while viewing version 2
+    S->>DB: BEGIN IMMEDIATE, save version 3, audit entry
+    A->>S: Approve PROV-00012 while viewing version 2
+    S-->>A: 409 refused, modified in the meantime (logged as failure)
+    A->>S: Approve version 3
+    S->>DB: re-run all controls, approve, version 4
+    A->>S: Issue via WhatsApp (version 4)
+    S->>DB: assign FAC-2026-00005 once, lock the invoice
+    A->>S: Issue again (double click or network replay)
+    S-->>A: same FAC-2026-00005, replay ignored, nothing sent twice
+```
+
+Tested with truly simultaneous threads: one approval or rejection wins, the other is refused; four simultaneous
+issue calls produce one number.
+
+## Controls and anomaly severities
+
+| Severity | Examples | Effect |
+|---|---|---|
+| **Critical** | missing client, date, quantity, price or lines; invalid discount; duplicate source number from the same supplier | Blocks approval; cannot be accepted, only fixed |
+| **Major** | unknown client or supplier; price outside catalogue tolerance (±10 %); VAT different from the catalogue; discount above 15 %; printed total ≠ recomputed total; missing or inconsistent due date (vs payment terms); **invoiced ≠ delivered quantity**, item not delivered, different client on the delivery note | Blocks until an approver accepts (justified) or rejects (false alarm) it, or the data is fixed |
+| **Minor** | product not in catalogue; delivered but not invoiced; no MECeF tax code detected | Information; accepted at issue time in the name of the issuer |
+
+Controls re-run on every creation, edit, approval and issue, and whenever reference data changes.
+
+## Roles and test accounts
+
+All accounts and data are **fictitious** (created on first launch from `data/seed.json`).
+
+| Login | Test password | Person (fictitious) | Role | Can |
+|---|---|---|---|---|
+| `awa` | `awa-bwai2026` | Awa Traoré | approver | everything: approve, reject, issue, credit notes, corrective invoices, reminders, reference data, accept an anomaly |
+| `koffi` | `koffi-bwai2026` | Koffi Mensah | data entry | import, correct, create and edit invoices, attach a delivery note, record a payment |
+| `afi` | `afi-bwai2026` | Afi Houngbo | read only | browse invoices, documents and the audit log |
+
+Passwords are stored hashed (PBKDF2-SHA256, random salt); the session is an HttpOnly, SameSite=Strict cookie (8 h);
+5 failed logins lock an identifier for 5 minutes; the author written to the audit log is always the session user.
+Optional **four-eyes rule**: `NOVA_QUATRE_YEUX=1` forbids approving an invoice you entered yourself.
+
+## Quick start
+
+Requirements: **Python 3.14** (tested; exact library versions in `requirements.txt`). The compiled interface is
+included, so **Node.js is only needed to modify the UI**. Optional: [Ollama](https://ollama.com) with `qwen2.5:3b`.
 
 ```powershell
 python -m pip install -r requirements.txt
-ollama pull qwen2.5:3b  # facultatif (1,9 Go) : extraction des documents hors format
-.\lancer.ps1            # Windows ; macOS/Linux : sh lancer.sh
+ollama pull qwen2.5:3b      # optional (1.9 GB): AI for unknown layouts
+.\lancer.ps1                # Windows   ·   macOS/Linux: sh lancer.sh
 ```
-Ouvrir **http://127.0.0.1:8000**. Remettre la démo à zéro : arrêter le serveur (Ctrl+C) puis `.\reinitialiser.ps1`
-(supprime `var\` ; le jeu fictif est rechargé au lancement suivant et la numérotation repart de zéro).
 
-### Configuration (variables d'environnement, toutes facultatives)
-| Variable | Défaut | Rôle |
+Open **http://127.0.0.1:8000** and sign in with a test account. Reset the demo: stop the server (Ctrl+C), run
+`.\reinitialiser.ps1` (deletes `var\`; the fictitious data set is reloaded and numbering restarts).
+
+| Variable | Default | Purpose |
 |---|---|---|
-| `NOVA_EXTRACTION` | `hybride` | `regles` (règles seules), `hybride` (règles puis modèle local pour ce qui manque), `ollama` (modèle seul) |
-| `NOVA_OLLAMA_MODEL` | `qwen2.5:3b` | modèle Ollama utilisé |
-| `NOVA_OLLAMA_URL` | `http://127.0.0.1:11434` | adresse locale d'Ollama |
-| `NOVA_DB`, `NOVA_UPLOADS` | `var/nova.db`, `var/uploads` | base SQLite et fichiers importés |
-| `NOVA_SEED` | `data/seed.json` | jeu fictif chargé quand la base est vide (dont les comptes de test) |
-| `NOVA_QUATRE_YEUX` | `0` | `1` : la personne qui a saisi ou modifié une facture ne peut pas l'approuver |
+| `NOVA_EXTRACTION` | `hybride` | `regles` (rules only), `hybride` (rules, then local model for what is missing), `ollama` (model only) |
+| `NOVA_OLLAMA_MODEL` / `NOVA_OLLAMA_URL` | `qwen2.5:3b` / `http://127.0.0.1:11434` | local model and its address |
+| `NOVA_DB`, `NOVA_UPLOADS`, `NOVA_SEED` | `var/nova.db`, `var/uploads`, `data/seed.json` | storage and demo data |
+| `NOVA_QUATRE_YEUX` | `0` | `1` enables the four-eyes rule |
 
-### Comptes de test (fictifs, créés au premier lancement depuis `data/seed.json`)
-| Identifiant | Mot de passe (test) | Personne fictive | Rôle | Peut |
-|---|---|---|---|---|
-| `awa` | `awa-bwai2026` | Awa Traoré | approbation | tout : saisie + approuver, rejeter, émettre, avoirs, rectificatives, relances, référentiels, accepter/rejeter une anomalie |
-| `koffi` | `koffi-bwai2026` | Koffi Mensah | saisie | importer, corriger, créer et modifier les factures, rattacher un bon de livraison, enregistrer un paiement |
-| `afi` | `afi-bwai2026` | Afi Houngbo | lecture | consulter (factures, pièces, journal), sans rien modifier |
+Demo documents (`data/demo_pdfs/`): `1_…` clean invoice · `2_…` invoice with five deliberate errors and a 5 % discount ·
+`2b_…` its delivery note (3 of 4 desks delivered) · `3_…` quote with an unknown client and a missing quantity.
+`data/corpus_ia/test/` holds nine documents in other layouts for the AI.
 
-Les mots de passe sont stockés hachés (PBKDF2-SHA256, sel aléatoire) ; la session est un cookie HttpOnly
-(SameSite=Strict, 8 h) ; 5 échecs de connexion bloquent l'identifiant 5 minutes ; l'auteur inscrit au journal est
-toujours l'utilisateur de la session ; un accès refusé (rôle insuffisant) est journalisé.
-Toutes les données (comptes, tiers, IFU, téléphones, courriels `exemple.bj`, factures) sont fictives.
+## Tests and measurements
 
-Les PDF de démonstration sont dans `data/demo_pdfs/` :
-
-| Fichier | Ce qu'il montre |
-|---|---|
-| `1_facture_technoserve_valide.pdf` | Parcours nominal : aucune anomalie → approbation → émission → numéro `FAC-2026-…` |
-| `1_facture_technoserve_valide.pdf` (suite) | Conditions « 30 jours » lues et cohérentes avec l'échéance |
-| `2_facture_globaloffice_anomalies.pdf` | Prix +20 % vs catalogue, TVA 9 % au lieu de 18 %, remise de 5 % lue et recalculée, total imprimé faux de 4 300 FCFA, échéance et MECeF absents → approbation refusée |
-| `2b_bon_livraison_globaloffice.pdf` | Bon de livraison de la facture 2 : 3 bureaux livrés sur 4 → écart bloquant (T09) |
-| `3_devis_client_inconnu.pdf` | Devis : client inconnu, article hors catalogue, quantité manquante (critique, non acceptable) |
-| `data/corpus_ia/test/*.pdf` | 9 documents dans d'autres mises en forme (tableau, message WhatsApp transcrit, montants à points, remise et conditions…) : les règles n'y lisent pas les lignes, le modèle local les complète (≈ 25 s), chaque valeur proposée reste « à vérifier » |
-
-### Reproduire les scénarios
-1. **Parcours nominal** : importer le PDF 1 → « Vérifier l'extraction » → « Valider et créer la facture » → Approuver → Émettre (choisir le canal simulé : courriel, SMS ou WhatsApp).
-2. **Exceptions et pièce de livraison** (déroulé détaillé avec les numéros attendus : `docs/DEMO_SCRIPT.md`) : connecté
-   comme `koffi`, importer le PDF 2, corriger la TVA et l'échéance, créer la facture, rattacher le bon `2b_…` → écart
-   « facturé 4 / livré 3 » qui bloque ; corriger la quantité. Le bouton « Approuver » n'apparaît pas pour le rôle saisie.
-   Connecté comme `awa` : approbation refusée (anomalies bloquantes) → examiner les anomalies → approuver → émettre par
-   WhatsApp (référence mobile money **fictive**) → avoir partiel → « Facture rectificative » si la facture doit être refaite.
-3. **Doublon** : réimporter le même PDF → dossier existant réutilisé ; double clic sur « Émettre » → un seul numéro.
-4. **Validations concurrentes** : ouvrir la même facture dans deux navigateurs (ex. `koffi` et `awa`), la modifier dans
-   le premier, puis approuver dans le second → refus « modifiée entre-temps » (chaque décision porte sur une version).
-5. **Reprise après interruption** : créer une facture et l'approuver, arrêter le serveur (Ctrl+C), relancer `.\lancer.ps1` :
-   la facture, ses anomalies et le journal sont intacts (SQLite, transactions) ; « Émettre » attribue le numéro une seule
-   fois, même si la requête est rejouée. Couvert par les tests T10, T11 et les tests de concurrence.
-6. **IA ciblée** : importer `data/corpus_ia/test/t3_commande_whatsapp.pdf` (Ollama démarré) → lignes proposées par le modèle,
-   marquées « Repéré par le modèle local — à confirmer ».
-
-Mode développement (rechargement à chaud de l'interface) : deux terminaux
 ```powershell
-python -m uvicorn backend.main:app --port 8000 --reload
-cd Interface; npm install; npm run dev      # http://localhost:5173 (le proxy Vite relaie /api)
-```
-
-## Tests et mesures
-```powershell
-python -m pytest -q              # 81 tests : calculs, plan T01–T12, socle TDR (concurrence, livraison, remises, canal,
-                                 # rectificative, conditions), comptes et rôles, API HTTP, garde-fou de l'IA, relances
-python -m scripts.evaluate       # résultats métier (règles, contrôles, blocages, temps) -> docs/RESULTATS_EVALUATION.md
-python -m scripts.make_test_corpus   # régénère le corpus IA (jeux dev et test séparés) -> data/corpus_ia/
-python -m scripts.evaluate_ia    # résultats IA (Ollama requis, ~7 min) -> docs/RESULTATS_IA.md
-python -m scripts.evaluate_ia --rejouer docs/resultats_ia.json   # même résultat sans Ollama (réponses enregistrées)
-python -m scripts.test_interface # parcours de la vidéo rejoué en cliquant l'interface (Edge sans fenêtre, 17 étapes)
-python -m scripts.build_report   # docs/RAPPORT.md -> docs/RAPPORT.pdf (Microsoft Edge requis)
+python -m pytest -q                  # 81 tests: calculations, test plan T01–T12, mandatory scope, roles, HTTP API, AI guard
+python -m scripts.test_interface     # the full demo journey replayed by clicking the real UI (headless Edge, 17 steps)
+python -m scripts.evaluate           # business results -> docs/RESULTATS_EVALUATION.md
+python -m scripts.evaluate_ia        # AI results with Ollama (~7 min) -> docs/RESULTATS_IA.md
+python -m scripts.evaluate_ia --rejouer docs/resultats_ia.json   # same AI results without Ollama
+python -m scripts.make_figures       # README figures from the measured results
+python -m scripts.build_report       # French jury report -> docs/RAPPORT.pdf
 cd Interface; npm run typecheck; npm run lint; npm run build
 ```
-Les tests n'appellent jamais le modèle (mode `regles` forcé, garde-fou testé avec un faux modèle) : ils sont déterministes.
 
-## Architecture
+| Business results (rules, fictitious corpus) | Result |
+|---|---|
+| Fields read correctly on the target layout | **40 / 40** (discount included) |
+| Expected anomalies detected (incl. delivered ≠ invoiced) | **10 / 10**, no false alarm |
+| Correct blocking decisions | **4 / 4** |
+| Processing time (import + extraction + controls + invoice) | **4–5 ms** median per document |
+
+The manual baseline (typing the same documents by hand) is not measured yet: no time saving is claimed.
+
+## Known limitations
+- Rules read one documented layout; elsewhere the local model helps, at ~28 s per document on CPU, with run-to-run variation. No real invoices tested yet.
+- Scanned PDFs (OCR) are wired in but not installed or evaluated. French documents only.
+- 18 % VAT and the MECeF requirement are parameters to confirm with the Beninese tax code.
+- Credit notes credit line quantities, not free amounts. Demo accounts: no password change, no HTTPS (local run).
+- `qwen2.5:3b` is under the Qwen Research License (non-commercial): switch to Qwen2.5-1.5B or 7B (Apache-2.0) and re-evaluate for commercial use.
+
+## Licenses
+Prototype code: MIT (`LICENSE`). Dependencies: FastAPI, Starlette, Uvicorn, Pydantic, React, Vite, Tailwind (MIT/BSD/Apache);
+**PyMuPDF is AGPL-3.0** (or commercial license); ReportLab BSD; SQLite public domain. Model: Qwen Research License.
+Full list: annex B of the jury report. The UI mock-up was started with Bolt (pre-existing component, declared).
+
+## Repository layout
 ```
-Interface/ (React + Vite + Tailwind, maquette Bolt)      backend/main.py (FastAPI)
-  services/api.ts  ── fetch /api/* ─────────────────▶     src/invoice_service.py  (SQLite, cycle de vie, audit)
-  cache local + abonnement (useSyncStore)                  src/document_parser.py  (règles + modèle local sous garde-fou)
-                                                           src/validation.py       (anomalies critique/majeure/mineure)
-                                                           src/calculations.py     (Decimal, arrondi à l'unité)
-                                                           src/pdf_extraction.py   (PyMuPDF) · src/ocr_pipeline.py (optionnel)
-                                                           src/pdf_generator.py    (ReportLab) · src/dunning.py (relances)
-                                                           src/fiscal_benin.py, src/extractor.py (apport Gemini)
+backend/            FastAPI app (routes, sessions, roles)
+src/                business engine: service, extraction + AI guard, controls, Decimal calculations, PDFs, reminders
+tests/              81 pytest tests
+scripts/            demo PDFs, AI corpus, evaluations, UI test, figures, report build
+Interface/          React UI (compiled build in Interface/dist)
+data/               fictitious seed (Benin), demo PDFs, AI corpus (dev / test + ground truth)
+docs/               jury report (FR), AI fact sheet, demo video script, jury Q&A, results, architecture, figures, screenshots
 ```
-Garanties appliquées par le serveur (et testées) :
-- **Accès** : session obligatoire, trois rôles (lecture, saisie, approbation) vérifiés par le serveur ; option « quatre yeux ».
-- **Validations concurrentes** : chaque modification incrémente la version de la facture ; approuver, rejeter, émettre ou modifier une version périmée est refusé (409) et journalisé.
-- **Totaux** toujours recalculés (base, remise avant TVA, HT ligne arrondi, TVA par ligne, TTC) ; le total imprimé n'est qu'un point de contrôle.
-- **Pièces** : bon de livraison comparé à la facture (quantité livrée ≠ facturée, article non livré, client différent → blocage) ; conditions de paiement → échéance calculée ou contrôlée.
-- **Doublons** : même fichier (SHA-256) → dossier existant réutilisé ; même n° source chez le même fournisseur → anomalie critique.
-- **Anomalies** : critique = bloque tant que la donnée n'est pas corrigée ; majeure = bloque tant qu'un humain ne l'a pas examinée ; mineure = information. Recontrôle à chaque modification, approbation et émission.
-- **Cycle** : brouillon → en attente de validation → approuvée → émise. Toute modification annule l'approbation.
-- **Numéro définitif** `FAC-AAAA-NNNNN` attribué à l'émission dans une transaction ; double clic = même numéro.
-- **Immuabilité** : facture émise non modifiable ni supprimable (triggers SQL) ; journal d'audit append-only (triggers SQL).
-- **Avoir** : seule correction possible d'une facture émise. Document distinct `AV-AAAA-NNNNN`, lignes en quantités négatives, total ou partiel, plafonné au restant à créditer par ligne, motif obligatoire, idempotent (clé envoyée par l'interface). Le reste dû de la facture, les relances et le tableau de bord en tiennent compte. Si nécessaire, une **facture rectificative** liée (brouillon, une seule par facture d'origine) reprend le circuit normal.
-- **Émission et règlement simulés** : canal courriel, SMS ou WhatsApp vers les coordonnées du référentiel, référence mobile money **fictive** signalée comme telle ; règlement par virement, espèces, chèque ou mobile money (simulé).
-- **Relances** : J+1–14 courtois, J+15–29 ferme, J+30+ dernier avis ; texte modifiable, approbation journalisée, envoi simulé.
 
-## Limites connues (à dire au jury)
-- L'extraction par règles ne lit que le format documenté dans `src/document_parser.py` (celui des PDF de démo). Hors de ce format, le modèle local `qwen2.5:3b` complète (résultats mesurés : `docs/RESULTATS_IA.md`) ; il demande environ 30 s par document sur CPU et sa licence (Qwen Research) interdit l'usage commercial.
-- OCR des PDF scannés : optionnel (RapidOCR, Python < 3.13), non installé ni testé ici.
-- L'avoir crédite des quantités de lignes ; un avoir sur un montant libre (remise commerciale après coup) n'est pas prévu.
-- Le bon de livraison est lu par règles (format « Réf | Désignation | Qté commandée | Qté livrée ») ; sinon, saisie manuelle des quantités livrées.
-- TVA 18 % et exigence MECeF : paramètres issus de la synthèse Gemini, **à confirmer** au Code général des impôts.
-- Comptes de démonstration : pas de changement de mot de passe, pas de HTTPS (exécution locale), pas de gestion des comptes dans l'interface.
-
-## Licences
-Code du prototype : MIT (`LICENSE`). Dépendances et modèle : voir `docs/RAPPORT.md`, annexe B
-(PyMuPDF en AGPL-3.0 ; Qwen2.5-3B sous Qwen Research License, usage non commercial).
-Maquette d'interface initiale générée avec Bolt (composant préexistant, déclaré).
-
-## Version remise et archive
-Version identifiée par le tag Git **`bwai2026-final`** (empreinte : `git rev-parse --short bwai2026-final`).
-Archive de remise, produite depuis le commit (sans `node_modules`, `var/`, caches ; avec l'interface compilée) :
-```powershell
-git archive --format=zip --prefix=NOVA_FACTURE/ -o livraison/NOVA_FACTURE_BWAI2026.zip bwai2026-final
-```
-Après décompression : `python -m pip install -r requirements.txt`, puis `.\lancer.ps1` (ou `sh lancer.sh`).
-
-## Arborescence
-- `backend/` API FastAPI · `src/` moteur métier · `tests/` tests pytest (81) · `scripts/` démo, évaluations, test d'interface, rapport
-- `Interface/` interface React (Bolt) connectée à l'API, `Interface/dist` compilée et fournie · `lancer.ps1` / `lancer.sh` lancement en une commande · `reinitialiser.ps1` remise à zéro
-- `data/seed.json` jeu de démonstration fictif (Bénin, comptes de test) · `data/demo_pdfs/` documents à importer · `data/corpus_ia/` corpus d'évaluation de l'IA (dev / test + vérité terrain)
-- `docs/RAPPORT.pdf` (source `RAPPORT.md`) : rapport jury, 5 pages + annexes (fiche IA, licences) · `docs/DEMO_SCRIPT.md` : script de la vidéo 2 min 55 · `docs/QUESTIONS_JURY.md` : réponses aux questions probables
-- `docs/RESULTATS_EVALUATION.md` (métier) · `docs/RESULTATS_IA.md`, `docs/RESULTATS_IA_execution1.md` (IA, réponses du modèle enregistrées) · `docs/captures/` : captures et figures
-- `docs/` (suite) : architecture, plan de tests, définition de fini, `SYNTHESE_GEMINI.md`, sources · `TDR_Hackathon_BWAI2026.pdf` : termes de référence
-- `ROADMAP_48H.md`, `SUIVI_48H.md` : planning et suivi · `archive/` : fichiers du premier prototype (Streamlit), conservés pour référence
+Hackathon deliverables (French): [jury report](docs/RAPPORT.pdf) · [demo video script](docs/DEMO_SCRIPT.md) ·
+[jury Q&A](docs/QUESTIONS_JURY.md) · [AI results](docs/RESULTATS_IA.md) · [business results](docs/RESULTATS_EVALUATION.md) ·
+[terms of reference](TDR_Hackathon_BWAI2026.pdf).

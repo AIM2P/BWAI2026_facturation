@@ -1,6 +1,6 @@
 MIT License
 
-Copyright (c) 2026 Équipe NOVA FACTURE (BWAI 2026)
+Copyright (c) 2026 AIM2P
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -21,8 +21,9 @@ OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
 
 ---
-Ce fichier couvre uniquement le code écrit pour ce prototype. Les dépendances gardent leur
-propre licence (voir docs/RAPPORT.md, annexe B). En particulier, PyMuPDF est distribué sous
-AGPL-3.0 : diffuser ou héberger le prototype avec PyMuPDF impose de respecter l'AGPL-3.0
-(ou d'acquérir une licence commerciale, ou de remplacer PyMuPDF). Le modèle facultatif
-Qwen2.5-3B relève de la Qwen Research License (usage non commercial).
+This license covers only the code written for this prototype. Dependencies keep
+their own licenses (see docs/RAPPORT.md, annex B). In particular, PyMuPDF is
+distributed under AGPL-3.0: distributing or hosting the prototype with PyMuPDF
+requires complying with AGPL-3.0 (or buying a commercial license, or replacing
+PyMuPDF). The optional Qwen2.5-3B model is under the Qwen Research License
+(non-commercial use).
