@@ -52,22 +52,26 @@ Every item of the hackathon's mandatory scope (use case 2) is implemented and te
 ## Architecture
 
 ```mermaid
-flowchart LR
-    subgraph Browser["Browser"]
-        UI["React 18 UI<br/>role-aware screens"]
+flowchart TB
+    subgraph L1["Browser"]
+        UI["React 18 UI · role-aware screens<br/>login · documents · review · invoices · anomalies · reminders · audit"]
     end
-    subgraph Local["Local server · 127.0.0.1:8000 · works offline"]
-        API["FastAPI<br/>session + role checks"]
+    subgraph L2["API · FastAPI on 127.0.0.1:8000 · works offline"]
+        API["HttpOnly session + role checks<br/>author of every action = session user"]
+    end
+    subgraph L3["Business engine · Python"]
         SVC["Invoice service<br/>lifecycle · versions · idempotency"]
         EXT["Extraction<br/>deterministic rules"]
         LLM["Local LLM<br/>qwen2.5:3b via Ollama"]
-        GRD["Guard<br/>keep only values written in the PDF"]
+        GRD["Guard<br/>keeps only values written in the PDF"]
         VAL["Controls<br/>critical · major · minor"]
         CALC["Decimal engine<br/>discount before VAT · FCFA rounding"]
-        PDF["PDF generator<br/>DRAFT watermark"]
-        DB[("SQLite WAL<br/>immutability + append-only audit triggers")]
+        PDF["PDF output<br/>DRAFT watermark"]
     end
-    UI -- "REST /api · HttpOnly cookie" --> API --> SVC
+    subgraph L4["Storage"]
+        DB[("SQLite WAL · single file<br/>immutability + append-only audit triggers")]
+    end
+    UI -- "REST /api" --> API --> SVC
     SVC --> EXT
     EXT -. "only when rules miss fields" .-> LLM --> GRD --> EXT
     SVC --> VAL --> CALC
